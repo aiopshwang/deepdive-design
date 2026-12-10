@@ -1,0 +1,7 @@
+.btn {
+  display: inline-flex;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: #e4572e;
+  color: #fff;
+}

@@ -1,0 +1,90 @@
+/* deck engine — mechanics only. The look of a deck belongs in its own theme block, taken from its references.
+   A slide is a fixed 1920×1080 canvas scaled to fit the window, so what you lay out is what the room sees. */
+:root { --deck-w: 1920; --deck-h: 1080; }
+html.deck-on, html.deck-on body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+.deck-stage {
+  position: fixed; left: 0; top: 0; transform-origin: 0 0;
+  width: calc(var(--deck-w) * 1px); height: calc(var(--deck-h) * 1px);
+}
+.slide {
+  position: absolute; inset: 0; box-sizing: border-box; overflow: hidden;
+  width: calc(var(--deck-w) * 1px); height: calc(var(--deck-h) * 1px);
+  visibility: hidden; opacity: 0; transition: opacity .18s ease;
+}
+.slide.is-current { visibility: visible; opacity: 1; z-index: 1; }
+.slide > .notes, .slide aside.notes { display: none; }
+.step { visibility: hidden; }
+.step.is-shown, .deck-all-steps .step { visibility: visible; }
+html.deck-blank .deck-stage { visibility: hidden; }
+
+/* the thin strip of chrome: progress and slide number. Hidden with ?clean or the C key. */
+.deck-bar { position: fixed; left: 0; bottom: 0; height: 4px; width: 100%; z-index: 20; background: rgba(128,128,128,.25); }
+.deck-bar i { display: block; height: 100%; width: 0; background: var(--deck-accent, currentColor); transition: width .2s ease; }
+.deck-count {
+  position: fixed; right: 14px; bottom: 12px; z-index: 20; font: 500 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(128,128,128,.9); letter-spacing: .04em; user-select: none;
+}
+html.deck-clean .deck-bar, html.deck-clean .deck-count { display: none; }
+
+/* overview: every slide as a thumbnail */
+.deck-overview {
+  position: fixed; inset: 0; z-index: 40; overflow: auto; padding: 32px; box-sizing: border-box;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; align-content: start;
+  background: #111; color: #ddd; font: 13px/1.3 system-ui, sans-serif;
+}
+.deck-thumb { cursor: pointer; }
+.deck-thumb .frame { position: relative; width: 320px; height: 180px; overflow: hidden; border-radius: 4px; outline: 1px solid rgba(255,255,255,.18); background: #fff; }
+.deck-thumb.is-current .frame { outline: 3px solid var(--deck-accent, #4c8dff); }
+.deck-thumb .frame > .slide { visibility: visible; opacity: 1; transform: scale(calc(320 / var(--deck-w))); transform-origin: 0 0; transition: none; pointer-events: none; }
+.deck-thumb .frame .step { visibility: visible; }
+.deck-thumb .cap { margin-top: 6px; display: flex; gap: 8px; }
+.deck-thumb .cap b { font-variant-numeric: tabular-nums; opacity: .6; font-weight: 500; }
+
+/* presenter view: this slide, the next one, the script, the clocks */
+html.deck-presenter, html.deck-presenter body { background: #0e0e10; color: #eee; overflow: hidden; }
+.deck-presenter-view {
+  position: fixed; inset: 0; display: grid; grid-template-columns: 1.55fr 1fr; grid-template-rows: auto 1fr auto; gap: 18px 24px;
+  padding: 20px 24px; box-sizing: border-box; font: 16px/1.5 system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+.deck-presenter-view .now, .deck-presenter-view .next { position: relative; overflow: hidden; background: #000; border-radius: 6px; aspect-ratio: 16 / 9; align-self: start; }
+.deck-presenter-view .next { opacity: .85; width: 62%; }
+.deck-presenter-view .frame-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: calc(var(--deck-w) * 1px); height: calc(var(--deck-h) * 1px); }
+.deck-presenter-view .frame-in > .slide { visibility: visible; opacity: 1; transition: none; }
+.deck-presenter-view .side { display: flex; flex-direction: column; gap: 14px; min-height: 0; grid-row: 1 / span 2; grid-column: 2; }
+.deck-presenter-view .label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+.deck-presenter-view .script { grid-column: 1; overflow: auto; font-size: 24px; line-height: 1.6; padding-right: 12px; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.deck-presenter-view .script p { margin: 0 0 .7em; }
+.deck-presenter-view .clocks { grid-column: 1 / -1; display: flex; gap: 28px; align-items: baseline; font-variant-numeric: tabular-nums; border-top: 1px solid rgba(255,255,255,.14); padding-top: 12px; }
+.deck-presenter-view .clocks b { font-size: 34px; font-weight: 600; }
+.deck-presenter-view .clocks .late { color: #ff6b5e; }
+.deck-presenter-view .clocks .early { color: #67d58a; }
+.deck-presenter-view .clocks span { opacity: .7; }
+
+/* script view (?script): the talk as a page to rehearse from */
+html.deck-script, html.deck-script body { overflow: auto; height: auto; background: #fff; color: #111; }
+.deck-script-view { max-width: 980px; margin: 0 auto; padding: 48px 32px 96px; font: 18px/1.7 system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+.deck-script-view .row { display: grid; grid-template-columns: 320px 1fr; gap: 28px; padding: 24px 0; border-top: 1px solid #ddd; break-inside: avoid; }
+.deck-script-view .frame { position: relative; width: 320px; height: 180px; overflow: hidden; outline: 1px solid #ccc; }
+.deck-script-view .frame > .slide { visibility: visible; opacity: 1; transform: scale(calc(320 / var(--deck-w))); transform-origin: 0 0; transition: none; }
+.deck-script-view .frame .step { visibility: visible; }
+.deck-script-view h2 { font-size: 18px; margin: 0 0 6px; }
+.deck-script-view .time { font-size: 13px; color: #666; font-variant-numeric: tabular-nums; }
+.deck-script-view p { margin: 0 0 .7em; }
+
+/* print and ?print: one slide per page, every step shown — the PDF to hand out or fall back on */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html.deck-on, html.deck-on body { overflow: visible; height: auto; background: none; }
+  .deck-stage { position: static; transform: none !important; width: auto; height: auto; }
+  .slide { position: relative; visibility: visible; opacity: 1; break-after: page; page-break-after: always; transition: none; }
+  .step { visibility: visible; }
+  .deck-bar, .deck-count, .deck-overview { display: none !important; }
+  html.deck-script .deck-script-view .row { break-inside: avoid; }
+}
+html.deck-print, html.deck-print body { overflow: auto; height: auto; }
+html.deck-print .deck-stage { position: static; transform: none !important; width: auto; height: auto; }
+html.deck-print .slide { position: relative; visibility: visible; opacity: 1; margin: 0 auto 24px; transition: none; }
+html.deck-print .step { visibility: visible; }
+html.deck-print .deck-bar, html.deck-print .deck-count { display: none; }
+@media (prefers-reduced-motion: reduce) { .slide, .deck-bar i { transition: none; } }
+.deck-cue { white-space: nowrap; color: #8a8f98; font-size: .9em; }

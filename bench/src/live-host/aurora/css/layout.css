@@ -1,0 +1,30 @@
+/* Aurora — layout */
+.container{width:min(1200px,100% - 48px);margin-inline:auto}
+.nav-wrap{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line);background:rgba(7,8,13,.82)}
+@supports (backdrop-filter:blur(12px)){.nav-wrap{background:rgba(7,8,13,.6);backdrop-filter:blur(12px)}}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:32px}
+.nav__links{display:flex;gap:28px;color:var(--mute);font-size:.9375rem}
+.nav__cta{display:flex;align-items:center;gap:20px}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(96px,12vw,152px) 0 0;text-align:center}
+.hero::before{content:"";position:absolute;inset:-20% 10% auto;height:640px;z-index:-1;background:radial-gradient(closest-side,rgba(124,92,255,.45),transparent),radial-gradient(closest-side at 70% 60%,rgba(46,230,197,.25),transparent);filter:blur(40px)}
+.hero__inner{display:grid;justify-items:center;gap:28px}
+.hero__title{font-size:var(--step-4);max-width:14ch}
+.hero__lead{max-width:56ch;color:var(--mute);font-size:1.125rem}
+.hero__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.hero__shot{width:100%;margin-top:40px}
+.section{padding:clamp(80px,10vw,128px) 0}
+.section__head{max-width:640px;margin-bottom:48px;display:grid;gap:12px}
+.section__head--center{margin-inline:auto;text-align:center}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-template-areas:"a a a a b b" "a a a a c c" "d d e e e e";gap:16px}
+.tile--a{grid-area:a}.tile--b{grid-area:b}.tile--c{grid-area:c}.tile--d{grid-area:d}.tile--e{grid-area:e}
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.faq__inner{display:grid;grid-template-columns:1fr 1.4fr;gap:48px;align-items:start}
+.cta__inner{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:56px;border-radius:var(--radius-lg);background:linear-gradient(120deg,#1b1640,#0f2a2a)}
+.footer{padding:64px 0;border-top:1px solid var(--line);background:var(--bg-alt)}
+.footer__grid{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:32px}
+@media (max-width:860px){
+  .nav__links{display:none}
+  .bento{grid-template-columns:1fr;grid-template-areas:"a" "b" "c" "d" "e"}
+  .pricing,.faq__inner,.footer__grid{grid-template-columns:1fr}
+  .cta__inner{flex-direction:column;align-items:flex-start;padding:36px}
+}

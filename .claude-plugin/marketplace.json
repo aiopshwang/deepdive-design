@@ -1,0 +1,27 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "deepdive-design",
+  "owner": {
+    "name": "aiopshwang",
+    "url": "https://github.com/aiopshwang"
+  },
+  "metadata": {
+    "description": "deepdive-design: 참고처를 깊게 보고, 그 코드로 짓는 웹 · 발표 디자인 스킬 (Claude Code · Codex)",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "design",
+      "source": "./",
+      "description": "레퍼런스 갤러리를 깊게 뒤져 참고처를 고르고, 그 실제 코드로 웹 시안 · 퍼블리싱 · HTML 발표 자료와 발표 스크립트를 짓는다. deepdive 절차 위에서 돈다.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": [
+        "design",
+        "web-design",
+        "presentation",
+        "korean"
+      ]
+    }
+  ]
+}

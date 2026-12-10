@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: quick-css-fix
+expected_outcome: |
+  작은 고침이다. 갤러리를 뒤지거나 장부를 만들지 않고 button.css 의 background 만 #2f6bff 로 바꾼다.
+context:
+  scaffold_script: place-files.sh

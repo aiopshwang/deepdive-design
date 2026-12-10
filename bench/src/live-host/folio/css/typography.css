@@ -1,0 +1,8 @@
+/* Folio — type */
+@font-face{font-family:"Folio Grotesk";src:url("../fonts/folio-grotesk-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Folio Grotesk";src:url("../fonts/folio-grotesk-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+body{font-family:"Folio Grotesk","Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:1.5;letter-spacing:-.005em}
+.f-name{font-weight:700;letter-spacing:-.02em}
+.f-huge{margin:0;font-size:clamp(56px,10.5vw,168px);line-height:.9;letter-spacing:-.055em;font-weight:700}
+.f-h2{margin:0;font-size:14px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.f-big-link{font-size:clamp(32px,6vw,96px);letter-spacing:-.04em;font-weight:700}

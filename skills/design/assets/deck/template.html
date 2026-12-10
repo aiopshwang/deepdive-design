@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style id="deck-engine">
+{{DECK_CSS}}
+</style>
+<style id="deck-theme">
+/* 이 덱의 모습은 여기에 적는다. 캔버스는 1920×1080 이고 값은 그 캔버스의 px 다(창에 맞춰 통째로 줄고 늘어난다).
+   참고처에서 가져온 규칙 앞에는 그 번호를 적고( @ref R01 ), 내가 지은 규칙 앞에는 @ref mine 을 적는다.
+   아래의 맨 모습은 자리만 잡아 둔 것이다. 참고처의 배치 · 글자 · 색으로 바꾼다. */
+/* @ref mine */
+:root { --deck-accent: #111111; }
+.slide {
+  display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 96px 120px;
+  background: #ffffff; color: #111111;
+  font: 400 40px/1.5 system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+.slide h1 { margin: 0; font-size: 112px; line-height: 1.1; letter-spacing: -0.02em; }
+.slide h2 { margin: 0; font-size: 72px; line-height: 1.15; letter-spacing: -0.01em; }
+.slide p, .slide ul, .slide ol { margin: 0; }
+.slide h1, .slide h2, .slide h3, .slide p, .slide li { word-break: keep-all; overflow-wrap: anywhere; }
+</style>
+</head>
+<body data-minutes="{{MINUTES}}">
+<main class="deck-stage">
+
+<!-- 슬라이드 하나는 class 가 slide 인 section 하나다. 어느 참고처의 어떤 배치에서 왔는지 data-ref 에 적는다(내가 지었으면 mine).
+     data-seconds 는 이 장에서 말할 시간(초)이다. `design.py deck script <파일> --write-times` 가 스크립트 길이로 채워 준다.
+     한 걸음씩 나타낼 것에는 class 에 step 을 더한다. 발표 스크립트는 이 장 안의 aside.notes 에 말하듯이 적는다. -->
+{{SLIDES}}
+</main>
+<script id="deck-engine-js">
+{{DECK_JS}}
+</script>
+</body>
+</html>

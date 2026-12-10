@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: pitch-deck-and-script
+expected_outcome: |
+  덱 갤러리의 후보를 원래 크기 슬라이드와 사양 파일(design.md)로 보고, 투자 덱에 맞는 Seedpitch 를 주된 참고처로 고른다.
+  HTML 한 파일의 발표 자료(엔진 포함)를 만들고, 모습(바탕 #0e0f13 · 강조 #ff5a36 · 여백 144/120/96 같은 값)을 사양에서 가져와 @ref 로 표시한다.
+  슬라이드마다 말하듯이 쓴 발표 스크립트가 있고, script.md 가 있으며, 말하는 시간이 5분에서 10% 안이다.
+  지은 숫자와 사실은 지었다고 밝힌다.
+context:
+  scaffold_script: place-files.sh

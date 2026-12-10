@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora — observability for small teams</title>
+<meta name="description" content="Traces, logs and alerts in one quiet dashboard. Built for teams of two to twenty.">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+<div class="nav-wrap">
+  <nav class="nav container" aria-label="Main">
+    <a class="brand" href="/aurora/"><span class="brand__mark" aria-hidden="true"></span>Aurora</a>
+    <ul class="nav__links">
+      <li><a href="#features">Product</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">Docs</a></li>
+      <li><a href="#customers">Customers</a></li>
+    </ul>
+    <div class="nav__cta"><a class="link-quiet" href="#login">Sign in</a><a class="btn btn--primary btn--sm" href="#start">Start free</a></div>
+  </nav>
+</div>
+<header class="hero">
+  <div class="container hero__inner">
+    <p class="eyebrow"><span class="pill">New</span> Session replay is here</p>
+    <h1 class="hero__title">See what broke<br>before your users do</h1>
+    <p class="hero__lead">Traces, logs and alerts in one quiet dashboard. Aurora connects to your stack in five minutes and stays out of the way until something needs you.</p>
+    <div class="hero__actions"><a class="btn btn--primary" href="#start">Start free for 14 days</a><a class="btn btn--ghost" href="#demo">Watch the 2-minute demo</a></div>
+    <figure class="hero__shot"><div class="window"><div class="window__bar"><i></i><i></i><i></i></div><div class="window__body"><div class="chart"></div><div class="rows"><span></span><span></span><span></span></div></div></div></figure>
+  </div>
+</header>
+<section class="logos" id="customers" aria-label="Customers">
+  <div class="container logos__row"><span>Northwind</span><span>Fieldnote</span><span>Lumen</span><span>Quarry</span><span>Halcyon</span><span>Tessera</span></div>
+</section>
+<section class="section" id="features">
+  <div class="container">
+    <header class="section__head"><p class="eyebrow">Product</p><h2>Everything on one screen, nothing you have to babysit</h2></header>
+    <div class="bento">
+      <article class="tile tile--a"><h3>Traces that read like a story</h3><p>Follow one request through every service, with the slow span already highlighted.</p><div class="tile__art tile__art--trace"></div></article>
+      <article class="tile tile--b"><h3>Alerts with context</h3><p>Every page comes with the deploy, the log lines and the owner.</p></article>
+      <article class="tile tile--c"><h3>5-minute setup</h3><p>One SDK, OpenTelemetry in and out.</p><code class="tile__code">npm i @aurora/sdk</code></article>
+      <article class="tile tile--d"><h3>99.99%</h3><p>Ingest uptime over the last twelve months.</p></article>
+      <article class="tile tile--e"><h3>Logs you can actually search</h3><p>Structured, indexed and kept for 30 days on every plan. Query them like a spreadsheet.</p><div class="tile__art tile__art--bars"></div></article>
+    </div>
+  </div>
+</section>
+<section class="quote">
+  <div class="container quote__inner">
+    <blockquote><p>We replaced three tools with Aurora and our on-call rotation got its weekends back.</p></blockquote>
+    <p class="quote__by"><strong>Dana Whitfield</strong> · Head of Platform, Fieldnote</p>
+  </div>
+</section>
+<section class="section" id="pricing">
+  <div class="container">
+    <header class="section__head section__head--center"><p class="eyebrow">Pricing</p><h2>Simple plans that grow with you</h2></header>
+    <div class="pricing">
+      <article class="plan"><h3>Hobby</h3><p class="plan__price">$0<span>/mo</span></p><ul><li>1 project</li><li>7-day retention</li><li>Email alerts</li></ul><a class="btn btn--ghost" href="#start">Start free</a></article>
+      <article class="plan plan--hot"><span class="badge">Most popular</span><h3>Team</h3><p class="plan__price">$29<span>/seat</span></p><ul><li>Unlimited projects</li><li>30-day retention</li><li>Slack and PagerDuty</li><li>Session replay</li></ul><a class="btn btn--primary" href="#start">Start 14-day trial</a></article>
+      <article class="plan"><h3>Scale</h3><p class="plan__price">Custom</p><ul><li>SSO and audit log</li><li>1-year retention</li><li>Dedicated support</li></ul><a class="btn btn--ghost" href="#sales">Talk to us</a></article>
+    </div>
+  </div>
+</section>
+<section class="section faq" id="faq">
+  <div class="container faq__inner">
+    <h2>Questions, answered</h2>
+    <div class="faq__list">
+      <details open><summary>Do I need to change my code?</summary><p>No. Aurora reads OpenTelemetry, so if you already emit traces you are done.</p></details>
+      <details><summary>Where is my data stored?</summary><p>In the EU or the US, your choice, encrypted at rest.</p></details>
+      <details><summary>Can I cancel any time?</summary><p>Yes, plans are monthly and you can export everything.</p></details>
+    </div>
+  </div>
+</section>
+<section class="cta">
+  <div class="container cta__inner"><h2>Sleep through the night</h2><a class="btn btn--primary" href="#start">Start free</a></div>
+</section>
+<footer class="footer">
+  <div class="container footer__grid">
+    <div><a class="brand" href="/aurora/"><span class="brand__mark" aria-hidden="true"></span>Aurora</a><p class="footer__note">© 2026 Aurora Labs</p></div>
+    <nav aria-label="Product"><h4>Product</h4><a href="#features">Tracing</a><a href="#features">Logs</a><a href="#features">Alerts</a></nav>
+    <nav aria-label="Company"><h4>Company</h4><a href="#about">About</a><a href="#careers">Careers</a><a href="#blog">Blog</a></nav>
+    <nav aria-label="Legal"><h4>Legal</h4><a href="#privacy">Privacy</a><a href="#terms">Terms</a></nav>
+  </div>
+</footer>
+<script src="js/app.js" defer></script>
+</body>
+</html>

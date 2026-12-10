@@ -1,0 +1,10 @@
+/* Folio — works grid */
+.f-works{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:260px;grid-auto-flow:dense;gap:2px;background:var(--ink);container-type:inline-size;container-name:works}
+.f-work{position:relative;display:block;overflow:hidden;background:var(--paper)}
+.f-work--wide{grid-column:span 2}
+.f-work--tall{grid-row:span 2}
+.f-work__img{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.f-work:hover .f-work__img{transform:scale(1.03)}
+.f-work__cap{position:absolute;left:16px;bottom:14px;display:flex;gap:10px;align-items:baseline;font-size:14px;background:var(--paper);padding:4px 8px}
+.f-c1{background:#e9e4d8}.f-c2{background:#ff4d00}.f-c3{background:#c9c6bb}.f-c4{background:#1c1c1c}.f-c5{background:#d8d4c6}
+@container works (max-width:700px){.f-work--wide{grid-column:span 4}.f-work{grid-column:span 2}}

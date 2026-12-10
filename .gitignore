@@ -1,0 +1,16 @@
+# working files the skill writes when it is run inside this repository
+/.deepdive/
+/design/
+/skills/design-workspace/
+.design/
+
+# python / editors / OS
+__pycache__/
+*.pyc
+.DS_Store
+
+# local tool settings
+.claude/
+
+# eval run output
+evals/results/

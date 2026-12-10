@@ -1,0 +1,27 @@
+{
+  "_about": "The reference galleries this skill scouts by default (the owner's list). How to use each one is in references/galleries.md. Entry points were taken from search results on 2026-12-10, not from opening the sites; check them when a page has moved.",
+  "galleries": [
+    {"id": "deck-gallery", "name": "Deck.Gallery", "kind": "deck", "url": "https://www.deck.gallery/",
+     "entries": ["https://www.deck.gallery/category/pitch/"], "inside": "slide images; the full archive asks you to join"},
+    {"id": "pitch", "name": "Pitch", "kind": "deck", "url": "https://pitch.com/presentations",
+     "entries": ["https://pitch.com/templates", "https://pitch.com/templates/collections/Pitch-deck", "https://pitch.com/templates/collections/Startups"], "inside": "template pages with slide previews; editing needs an account"},
+    {"id": "pptnest", "name": "PPTNest", "kind": "deck", "url": "https://www.pptnest.com/",
+     "entries": ["https://www.pptnest.com/slide-type/cover-slide-examples", "https://www.pptnest.com/style/creative-presentation-design", "https://www.pptnest.com/deck-type/business-review-report-examples"], "inside": "real slides with design notes, by slide type, style and deck type"},
+    {"id": "slidestart", "name": "SlideStart", "kind": "deck", "url": "https://www.slidestart.com/slides",
+     "entries": ["https://www.slidestart.com/slides?type=Title", "https://www.slidestart.com/slide-type/graphic"], "inside": "consulting slides by layout type and firm; a free tier limits how many"},
+    {"id": "slides-wiki", "name": "Slides.Wiki", "kind": "deck", "url": "https://slides.wiki/",
+     "entries": ["https://slides.wiki/"], "inside": "corporate decks broken down into design systems, each with a downloadable Markdown design spec"},
+    {"id": "land-book", "name": "Land-book", "kind": "web", "url": "https://land-book.com/",
+     "entries": ["https://land-book.com/design/landing-page", "https://land-book.com/design/website/saas", "https://land-book.com/design/landing-page?type=single-page"], "inside": "detail page with the full screenshot and a link to the live site; filters by industry, style, type, typography, colour, platform"},
+    {"id": "siteinspire", "name": "Siteinspire", "kind": "web", "url": "https://www.siteinspire.com/",
+     "entries": ["https://www.siteinspire.com/websites/category/minimal", "https://www.siteinspire.com/websites/category/typographic", "https://www.siteinspire.com/websites/category/portfolio"], "inside": "hand-picked sites by style, type and subject; links to the live site"},
+    {"id": "lapa-ninja", "name": "Lapa Ninja", "kind": "web", "url": "https://www.lapa.ninja/",
+     "entries": ["https://www.lapa.ninja/post/", "https://www.lapa.ninja/category/app/", "https://www.lapa.ninja/category/ecommerce/"], "inside": "landing pages by category, each with a full-page screenshot and the live link"},
+    {"id": "refero", "name": "Refero", "kind": "web", "url": "https://refero.design/",
+     "entries": ["https://refero.design/"], "inside": "screens of shipped products with page types, UX patterns, fonts and hex colours; an MCP server for agents"},
+    {"id": "mobbin", "name": "Mobbin", "kind": "web", "url": "https://mobbin.com/explore/web",
+     "entries": ["https://mobbin.com/explore/web/screens/web-app-design", "https://mobbin.com/explore/web/flows", "https://mobbin.com/explore/web/ui-elements"], "inside": "screens and flows of real web apps; most of it needs signing in"},
+    {"id": "designbookmark", "name": "Design Bookmark", "kind": "web", "url": "https://designbookmark.com/",
+     "entries": ["https://designbookmark.com/design/ui-resources", "https://designbookmark.com/motion"], "inside": "a directory of design tools and resources (galleries, UI kits, animated components with code), not a gallery of sites"}
+  ]
+}

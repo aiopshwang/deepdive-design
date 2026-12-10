@@ -1,0 +1,23 @@
+@import url("typography.css");
+@import "grid.css";
+/* Folio — main */
+:root{--paper:#f6f5f1;--paper-2:#ecebe5;--ink:#111111;--grey:#6f6f6a;--signal:#ff4d00;--rule:1px solid #111111;--pad:clamp(20px,4vw,56px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+.f-top{display:flex;justify-content:space-between;align-items:baseline;padding:24px var(--pad);border-bottom:var(--rule)}
+.f-top nav{display:flex;gap:28px}
+.f-top nav a:hover,.f-big-link a:hover{color:var(--signal)}
+.f-intro{padding:clamp(64px,10vw,140px) var(--pad) 56px;border-bottom:var(--rule)}
+.f-accent{color:var(--signal)}
+.f-meta{margin:32px 0 0;color:var(--grey)}
+.f-about,.f-services{display:grid;grid-template-columns:1fr 2fr;gap:var(--pad);padding:72px var(--pad);border-top:var(--rule)}
+.f-about{background:var(--paper-2)}
+.f-about__body p{margin:0 0 1em;max-width:58ch}
+.f-list{margin:0;padding:0;list-style:none}
+.f-list li{display:flex;gap:24px;padding:18px 0;border-bottom:var(--rule)}
+.f-list span{color:var(--grey);font-variant-numeric:tabular-nums}
+.f-contact{padding:96px var(--pad);border-top:var(--rule)}
+.f-big-link{margin:0}
+.f-foot{display:flex;justify-content:space-between;padding:24px var(--pad);border-top:var(--rule);color:var(--grey)}
+@media (max-width:760px){.f-about,.f-services{grid-template-columns:1fr}}
