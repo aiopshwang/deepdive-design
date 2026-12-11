@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모아 — 동네 공유 주방</title>
+<style id="deck-engine">
+/* deck engine — mechanics only. The look of a deck belongs in its own theme block, taken from its references.
+   A slide is a fixed 1920×1080 canvas scaled to fit the window, so what you lay out is what the room sees. */
+:root { --deck-w: 1920; --deck-h: 1080; }
+html.deck-on, html.deck-on body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+.deck-stage {
+  position: fixed; left: 0; top: 0; transform-origin: 0 0;
+  width: calc(var(--deck-w) * 1px); height: calc(var(--deck-h) * 1px);
+}
+.slide {
+  position: absolute; inset: 0; box-sizing: border-box; overflow: hidden;
+  width: calc(var(--deck-w) * 1px); height: calc(var(--deck-h) * 1px);
+  visibility: hidden; opacity: 0; transition: opacity .18s ease;
+}
+.slide.is-current { visibility: visible; opacity: 1; z-index: 1; }
+.slide > .notes, .slide aside.notes { display: none; }
+.step { visibility: hidden; }
+.step.is-shown, .deck-all-steps .step { visibility: visible; }
+html.deck-blank .deck-stage { visibility: hidden; }
+
+/* the thin strip of chrome: progress and slide number. Hidden with ?clean or the C key. */
+.deck-bar { position: fixed; left: 0; bottom: 0; height: 4px; width: 100%; z-index: 20; background: rgba(128,128,128,.25); }
+.deck-bar i { display: block; height: 100%; width: 0; background: var(--deck-accent, currentColor); transition: width .2s ease; }
+.deck-count {
+  position: fixed; right: 14px; bottom: 12px; z-index: 20; font: 500 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(128,128,128,.9); letter-spacing: .04em; user-select: none;
+}
+html.deck-clean .deck-bar, html.deck-clean .deck-count { display: none; }
+
+/* overview: every slide as a thumbnail */
+.deck-overview {
+  position: fixed; inset: 0; z-index: 40; overflow: auto; padding: 32px; box-sizing: border-box;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; align-content: start;
+  background: #111; color: #ddd; font: 13px/1.3 system-ui, sans-serif;
+}
+.deck-thumb { cursor: pointer; }
+.deck-thumb .frame { position: relative; width: 320px; height: 180px; overflow: hidden; border-radius: 4px; outline: 1px solid rgba(255,255,255,.18); background: #fff; }
+.deck-thumb.is-current .frame { outline: 3px solid var(--deck-accent, #4c8dff); }
+.deck-thumb .frame > .slide { visibility: visible; opacity: 1; transform: scale(calc(320 / var(--deck-w))); transform-origin: 0 0; transition: none; pointer-events: none; }
+.deck-thumb .frame .step { visibility: visible; }
+.deck-thumb .cap { margin-top: 6px; display: flex; gap: 8px; }
+.deck-thumb .cap b { font-variant-numeric: tabular-nums; opacity: .6; font-weight: 500; }
+
+/* presenter view: this slide, the next one, the script, the clocks */
+html.deck-presenter, html.deck-presenter body { background: #0e0e10; color: #eee; overflow: hidden; }
+.deck-presenter-view {
+  position: fixed; inset: 0; display: grid; grid-template-columns: 1.55fr 1fr; grid-template-rows: auto 1fr auto; gap: 18px 24px;
+  padding: 20px 24px; box-sizing: border-box; font: 16px/1.5 system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+.deck-presenter-view .now, .deck-presenter-view .next { position: relative; overflow: hidden; background: #000; border-radius: 6px; aspect-ratio: 16 / 9; align-self: start; }
+.deck-presenter-view .next { opacity: .85; width: 62%; }
+.deck-presenter-view .frame-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: calc(var(--deck-w) * 1px); height: calc(var(--deck-h) * 1px); }
+.deck-presenter-view .frame-in > .slide { visibility: visible; opacity: 1; transition: none; }
+.deck-presenter-view .side { display: flex; flex-direction: column; gap: 14px; min-height: 0; grid-row: 1 / span 2; grid-column: 2; }
+.deck-presenter-view .label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+.deck-presenter-view .script { grid-column: 1; overflow: auto; font-size: 24px; line-height: 1.6; padding-right: 12px; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.deck-presenter-view .script p { margin: 0 0 .7em; }
+.deck-presenter-view .clocks { grid-column: 1 / -1; display: flex; gap: 28px; align-items: baseline; font-variant-numeric: tabular-nums; border-top: 1px solid rgba(255,255,255,.14); padding-top: 12px; }
+.deck-presenter-view .clocks b { font-size: 34px; font-weight: 600; }
+.deck-presenter-view .clocks .late { color: #ff6b5e; }
+.deck-presenter-view .clocks .early { color: #67d58a; }
+.deck-presenter-view .clocks span { opacity: .7; }
+
+/* script view (?script): the talk as a page to rehearse from */
+html.deck-script, html.deck-script body { overflow: auto; height: auto; background: #fff; color: #111; }
+.deck-script-view { max-width: 980px; margin: 0 auto; padding: 48px 32px 96px; font: 18px/1.7 system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+.deck-script-view .row { display: grid; grid-template-columns: 320px 1fr; gap: 28px; padding: 24px 0; border-top: 1px solid #ddd; break-inside: avoid; }
+.deck-script-view .frame { position: relative; width: 320px; height: 180px; overflow: hidden; outline: 1px solid #ccc; }
+.deck-script-view .frame > .slide { visibility: visible; opacity: 1; transform: scale(calc(320 / var(--deck-w))); transform-origin: 0 0; transition: none; }
+.deck-script-view .frame .step { visibility: visible; }
+.deck-script-view h2 { font-size: 18px; margin: 0 0 6px; }
+.deck-script-view .time { font-size: 13px; color: #666; font-variant-numeric: tabular-nums; }
+.deck-script-view p { margin: 0 0 .7em; }
+
+/* print and ?print: one slide per page, every step shown — the PDF to hand out or fall back on */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html.deck-on, html.deck-on body { overflow: visible; height: auto; background: none; }
+  .deck-stage { position: static; transform: none !important; width: auto; height: auto; }
+  .slide { position: relative; visibility: visible; opacity: 1; break-after: page; page-break-after: always; transition: none; }
+  .step { visibility: visible; }
+  .deck-bar, .deck-count, .deck-overview { display: none !important; }
+  html.deck-script .deck-script-view .row { break-inside: avoid; }
+}
+html.deck-print, html.deck-print body { overflow: auto; height: auto; }
+html.deck-print .deck-stage { position: static; transform: none !important; width: auto; height: auto; }
+html.deck-print .slide { position: relative; visibility: visible; opacity: 1; margin: 0 auto 24px; transition: none; }
+html.deck-print .step { visibility: visible; }
+html.deck-print .deck-bar, html.deck-print .deck-count { display: none; }
+@media (prefers-reduced-motion: reduce) { .slide, .deck-bar i { transition: none; } }
+.deck-cue { white-space: nowrap; color: #8a8f98; font-size: .9em; }
+</style>
+<style id="deck-theme">
+/* 모아 투자 피칭: 모습은 C01(Seedpitch) 사양과 잰 값에서, 숫자 카드는 R01(Ledgerly) 코드에서 가져왔다. */
+/* @ref C01 */
+:root {
+  --bg: #0e0f13; --text: #f2f1ec; --muted: #8b8d98; --accent: #ff5a36; --panel: #1a1c23;
+  --deck-accent: #ff5a36;
+}
+.slide {
+  display: flex; flex-direction: column; justify-content: center; gap: 32px;
+  padding: 120px 144px 96px 144px;
+  background: var(--bg); color: var(--text);
+  font: 400 32px/1.5 Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+.slide h1 { margin: 0; font-size: 96px; line-height: 1.05; letter-spacing: -0.02em; font-weight: 700; }
+.slide h2 { margin: 0; font-size: 96px; line-height: 1.05; letter-spacing: -0.02em; font-weight: 700; }
+.slide p, .slide ul, .slide ol { margin: 0; }
+.slide h1, .slide h2, .slide h3, .slide p, .slide li { word-break: keep-all; overflow-wrap: anywhere; }
+.slide .sub { color: var(--muted); font-size: 36px; line-height: 1.5; }
+.slide .label { font-size: 28px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.slide .folio { position: absolute; left: 144px; bottom: 36px; font-size: 28px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.slide .hot { color: var(--accent); }
+.slide .rule { width: 160px; height: 12px; background: var(--accent); }
+.grid12 { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: center; }
+
+/* 표지와 마무리 */
+.slide.cover { justify-content: center; }
+.slide.cover .rule { position: absolute; left: 144px; bottom: 108px; }
+.slide.closing .ask { font-size: 56px; font-weight: 700; color: var(--accent); line-height: 1.3; }
+
+/* 큰 숫자: 숫자는 1~6단, 풀이는 7단부터 */
+.slide.bignumber .num { grid-column: 1 / 7; font-size: 340px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; color: var(--accent); }
+.slide.bignumber .txt { grid-column: 7 / 13; display: grid; gap: 24px; }
+.slide.bignumber .txt h2 { font-size: 64px; line-height: 1.15; }
+.slide.bignumber .txt p { color: var(--muted); font-size: 36px; }
+
+/* 두 단 */
+.slide.twocol { justify-content: flex-start; padding-top: 120px; gap: 48px; }
+.slide.twocol h2 { font-size: 80px; }
+.twocol .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.twocol .col { border-top: 4px solid var(--accent); padding-top: 28px; display: grid; gap: 14px; align-content: start; }
+.twocol .col h3 { margin: 0; font-size: 44px; line-height: 1.2; }
+.twocol .col li { list-style: none; color: var(--muted); font-size: 32px; }
+.twocol .col ul { padding: 0; display: grid; gap: 10px; }
+.twocol .panel { background: var(--panel); height: 190px; margin-top: 24px; display: flex; align-items: center; padding: 0 36px; font-size: 40px; font-weight: 700; }
+
+/* 도표: 회색은 지난 달, 마지막 달만 강조 */
+.slide.chart { justify-content: flex-start; gap: 24px; }
+.slide.chart h2 { font-size: 80px; }
+.chart .bars { display: grid; grid-template-columns: repeat(6, 1fr); column-gap: 24px; align-items: end; height: 500px; border-bottom: 3px solid var(--text); margin-top: 24px; }
+.chart .bar { background: var(--muted); position: relative; }
+.chart .bar.now { background: var(--accent); }
+.chart .bar b { position: absolute; left: 0; right: 0; top: -52px; text-align: center; font-size: 36px; font-weight: 700; }
+.chart .months { display: grid; grid-template-columns: repeat(6, 1fr); column-gap: 24px; text-align: center; color: var(--muted); font-size: 28px; }
+
+/* 팀: 4단 */
+.slide.team { justify-content: flex-start; gap: 48px; }
+.slide.team h2 { font-size: 80px; }
+.team .people { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 24px; }
+.team .photo { background: var(--panel); height: 350px; display: flex; align-items: center; justify-content: center; font-size: 120px; font-weight: 800; color: var(--muted); }
+.team .who { margin-top: 20px; font-size: 40px; font-weight: 700; }
+.team .what { color: var(--muted); font-size: 28px; line-height: 1.4; }
+
+/* 사업 모델: 왼쪽에 R01 의 숫자 카드, 오른쪽에 풀이 */
+.slide.model .card { grid-column: 1 / 8; }
+.slide.model .txt { grid-column: 8 / 13; display: grid; gap: 24px; }
+.slide.model .txt h2 { font-size: 64px; line-height: 1.15; }
+.slide.model .txt p { color: var(--muted); font-size: 32px; }
+
+/* @ref R01 */
+.statcard { display: grid; }
+.statcard > * + * { margin-top: .75rem; }
+.statcard { border-radius: .75rem; padding: 1.5rem; }
+.statcard .head { display: flex; align-items: center; justify-content: space-between; }
+.statcard .track { height: .5rem; width: 100%; border-radius: 9999px; }
+.statcard .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding-top: 1rem; }
+.statcard p { margin: 0; }
+.statcard .pill { border-radius: 9999px; padding: .25rem .5rem; font-weight: 600; }
+/* @ref mine — 어두운 바탕과 한국어 글자 크기에 맞춰 R01 카드의 색과 글자 크기만 바꿨다 */
+.statcard { background: var(--text); color: var(--bg); box-shadow: 0 0 0 1px #e2e8f0; padding: 2.5rem; font-size: 36px; gap: 0; }
+.statcard .track { background: #f1f5f9; height: 20px; }
+.statcard .fill { border-radius: 9999px; background: var(--accent); height: 20px; width: 78%; }
+.statcard .pill { background: #ecfdf5; color: #047857; font-size: 28px; }
+.statcard .name { font-weight: 600; font-size: 36px; }
+.statcard .k { color: #64748b; font-size: 28px; }
+.statcard .v { font-size: 56px; font-weight: 700; line-height: 1.2; }
+.statcard > * + * { margin-top: 1.25rem; }
+</style>
+</head>
+<body data-minutes="5.0">
+<main class="deck-stage">
+
+<section class="slide cover" data-ref="C01" data-seconds="24">
+  <p class="label">시드 투자 설명 · 2026.12</p>
+  <h1>동네 주방을,<br>함께 씁니다</h1>
+  <p class="sub">모아 — 빈 주방과 요리하는 사람을 시간 단위로 잇는 동네 공유 주방 플랫폼</p>
+  <div class="rule" data-ref="mine"></div>
+  <aside class="notes">
+    <p>안녕하십니까, 모아의 대표입니다. [쉼] 저희는 동네 식당의 비어 있는 주방을, 요리하고 싶은 사람에게 시간 단위로 빌려주는 플랫폼입니다.</p>
+    <p>오늘 오 분 동안 이 일이 왜 지금 되는지, 그리고 무엇을 부탁드리는지 말씀드리겠습니다. 먼저 문제부터 보겠습니다. [다음]</p>
+  </aside>
+</section>
+
+<section class="slide statement" data-ref="C01" data-seconds="49">
+  <h2>동네 식당 주방은<br>하루 열 시간 가운데<br><span class="hot">여섯 시간이 놀고 있습니다</span></h2>
+  <p class="folio" data-ref="mine">02 문제</p>
+  <aside class="notes">
+    <p>문제는 단순합니다. [쉼] 동네 식당의 주방은 하루 열 시간 가운데 여섯 시간을 놀고 있습니다.</p>
+    <p>점심 장사와 저녁 장사 사이, 그리고 문을 닫은 뒤에는 가스 불도 오븐도 꺼져 있습니다. [쉼] 그런데 같은 동네에는 배달 음식이나 도시락, 베이킹으로 장사를 시작하고 싶은데 주방이 없어서 못 하는 사람이 많습니다.</p>
+    <p>식당 사장님께는 월세와 인건비가 그대로 나가는 시간입니다. 창업자에게는 주방을 얻으려면 보증금 수천만 원이 먼저 필요한 현실입니다. [쉼] 같은 동네에서 한쪽은 놀고, 한쪽은 문턱에 막혀 있는 셈입니다.</p>
+    <p>이 두 쪽을 잇는 것이 모아입니다. [다음]</p>
+  </aside>
+</section>
+
+<section class="slide twocol" data-ref="C01" data-seconds="45">
+  <h2>모아는 빈 주방과 요리하는 사람을 이어 줍니다</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>주방을 내놓는 식당</h3>
+      <ul><li>비는 시간만 올려 둡니다</li><li>청소와 정산은 모아가 합니다</li><li>가만히 있던 주방이 수입이 됩니다</li></ul>
+    </div>
+    <div class="col">
+      <h3>주방이 필요한 사람</h3>
+      <ul><li>앱에서 가까운 주방을 고릅니다</li><li>한 시간 단위로 예약합니다</li><li>보증금과 인테리어가 없습니다</li></ul>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="panel" role="img" aria-label="식당 쪽 효과를 적은 칸">주방 한 곳, 월 +300만 원</div>
+    <div class="panel" role="img" aria-label="창업자 쪽 효과를 적은 칸">시작 비용, 월 40만 원</div>
+  </div>
+  <aside class="notes">
+    <p>모아는 양쪽에 모두 이익이 되는 구조입니다. [쉼] 식당은 비는 시간만 올려 두면 되고, 청소와 정산은 저희가 맡습니다.</p>
+    <p>요리하는 사람은 앱에서 가까운 주방을 골라 한 시간 단위로 예약합니다. 보증금도 인테리어도 필요 없습니다.</p>
+    <p>예약이 들어오면 식당 사장님께는 알림이 가고, 쓰고 난 주방은 모아의 관리 인력이 점검합니다. 위생과 책임 문제를 저희가 맡는 것이 이 서비스의 핵심입니다. [쉼]</p>
+    <p>그 결과 주방 한 곳은 한 달에 삼백만 원을 더 벌고, 창업자는 사십만 원으로 시작합니다. 그렇다면 이런 식당이 얼마나 될까요. [다음]</p>
+  </aside>
+</section>
+
+<section class="slide bignumber" data-ref="C01" data-seconds="35">
+  <p class="label" data-ref="mine">시장</p>
+  <div class="grid12">
+    <div class="num">34%</div>
+    <div class="txt">
+      <h2>서울 동네 식당 셋 가운데 하나가 빈 시간을 내놓겠다고 했습니다</h2>
+      <p>서울 동네 식당 1,200곳 설문</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>지난가을 서울 동네 식당 천이백 곳에 물어보았습니다. [쉼] 셋 가운데 하나, 서른네 퍼센트가 빈 시간을 내놓겠다고 답했습니다.</p>
+    <p>서울에만 이런 식당이 사만 곳이 넘으니, 주방 만 사천 곳이 저희의 첫 시장입니다. 한 곳이 한 달에 삼백만 원을 번다고 하면, 서울에서만 연 오천억 원에 가까운 시장입니다. [쉼]</p>
+    <p>전국으로 넓히면 이 숫자는 몇 배가 됩니다. 이 시장에서 어떻게 돈을 버는지 보시겠습니다. [다음]</p>
+  </aside>
+</section>
+
+<section class="slide model" data-ref="C01" data-seconds="39">
+  <p class="label" data-ref="mine">사업 모델</p>
+  <div class="grid12">
+    <div class="card">
+      <div class="statcard" data-ref="R01 stats">
+        <div class="head"><span class="name">서초동 1호점 · 11월</span><span class="pill">예약률 78%</span></div>
+        <div class="track"><div class="fill"></div></div>
+        <div class="grid3">
+          <div><p class="k">월 예약</p><p class="v">40건</p></div>
+          <div><p class="k">건당 평균</p><p class="v">9만 원</p></div>
+          <div><p class="k">모아 수익</p><p class="v">54만 원</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="txt">
+      <h2>예약 한 건마다 수수료 15%를 받습니다</h2>
+      <p>주방 한 곳이 월 360만 원어치 거래를 만듭니다.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>수익 구조는 예약 수수료입니다. [쉼] 예약 한 건마다 십오 퍼센트를 받습니다.</p>
+    <p>서초동 일호점을 보시면, 한 달에 마흔 건의 예약이 들어오고 건당 평균은 구만 원입니다. 거래액이 삼백육십만 원이고, 이 가운데 오십사만 원이 모아의 몫입니다.</p>
+    <p>예약률이 팔십 퍼센트에 가까워질수록 주방 한 곳의 수익이 올라가고, 저희 수수료도 같이 올라갑니다. 식당과 모아의 이익이 같은 방향으로 움직이는 구조입니다. 이 숫자가 실제로 늘고 있는지 보여 드리겠습니다. [다음]</p>
+  </aside>
+</section>
+
+<section class="slide chart" data-ref="C01" data-seconds="35">
+  <h2>여섯 달 만에 월 예약이 열 배가 됐습니다</h2>
+  <div class="bars" role="img" aria-label="월 예약 건수: 7월 120, 8월 210, 9월 380, 10월 620, 11월 930, 12월 1,240">
+    <div class="bar" style="height:10%"><b>120</b></div>
+    <div class="bar" style="height:17%"><b>210</b></div>
+    <div class="bar" style="height:31%"><b>380</b></div>
+    <div class="bar" style="height:50%"><b>620</b></div>
+    <div class="bar" style="height:75%"><b>930</b></div>
+    <div class="bar now" style="height:100%"><b>1,240</b></div>
+  </div>
+  <div class="months"><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div>
+  <aside class="notes">
+    <p>이것이 지난 여섯 달의 월 예약입니다. [쉼] 칠월에 백이십 건이던 예약이 십이월에는 천이백사십 건이 되었습니다. 열 배입니다.</p>
+    <p>광고비는 쓰지 않았고, 먼저 이용한 사람이 이웃 식당을 소개해 준 것이 대부분입니다. 한 번 쓴 창업자의 열 명 가운데 일곱 명이 다음 달에도 예약했습니다. [쉼]</p>
+    <p>지금은 서울 세 개 동네에서 주방 열두 곳이 돌아가고 있습니다. 이 숫자를 만든 사람들을 소개하겠습니다. [다음]</p>
+  </aside>
+</section>
+
+<section class="slide team" data-ref="C01" data-seconds="40">
+  <h2>주방을 직접 운영해 본 사람들이 만듭니다</h2>
+  <div class="people">
+    <div><div class="photo" role="img" aria-label="대표 사진 자리">대</div><p class="who">대표</p><p class="what">식당 운영 8년</p></div>
+    <div><div class="photo" role="img" aria-label="개발 사진 자리">개</div><p class="who">개발</p><p class="what">예약 서비스 6년</p></div>
+    <div><div class="photo" role="img" aria-label="운영 사진 자리">운</div><p class="who">운영</p><p class="what">공유 주방 지점장 5년</p></div>
+    <div><div class="photo" role="img" aria-label="영업 사진 자리">영</div><p class="who">영업</p><p class="what">외식 프랜차이즈 7년</p></div>
+  </div>
+  <aside class="notes">
+    <p>저희 네 사람은 모두 주방에서 일해 본 사람들입니다. [쉼] 대표인 저는 식당을 팔 년 운영했고, 개발 책임자는 예약 서비스를 육 년 만들었습니다.</p>
+    <p>운영 책임자는 공유 주방 지점장을 오 년 했고, 영업 책임자는 외식 프랜차이즈에서 칠 년 일했습니다. 식당 사장님을 설득하는 일, 주방을 깨끗하게 지키는 일, 예약이 막히지 않게 만드는 일을 각자 이미 해 본 사람들입니다. [쉼]</p>
+    <p>이 일은 처음 하는 사람보다 해 본 사람이 이깁니다. 이제 부탁을 드리겠습니다. [다음]</p>
+  </aside>
+</section>
+
+<section class="slide closing" data-ref="C01" data-seconds="37">
+  <h2>5억 원으로<br>서울 열 개 동네를 엽니다</h2>
+  <p class="ask" data-ref="mine">시드 라운드 5억 원 · 18개월 · 월 예약 2만 건</p>
+  <p class="sub" data-ref="mine">투자금은 주방 관리와 위생 점검, 개발, 영업에 씁니다</p>
+  <aside class="notes">
+    <p>저희는 오 억 원을 투자받아 열여덟 달 안에 서울 열 개 동네로 넓히고, 월 예약 이만 건을 만들려고 합니다. [쉼]</p>
+    <p>투자금의 절반은 주방 관리 인력과 위생 점검 체계에, 나머지는 개발과 영업에 쓰겠습니다. 열 개 동네에서 같은 숫자가 나오면, 그다음 라운드는 전국 확장이 됩니다. [쉼]</p>
+    <p>비어 있는 주방은 이미 동네마다 있습니다. 모아는 그것을 잇는 길을 먼저 깔겠습니다. 함께해 주시기를 부탁드립니다. 감사합니다.</p>
+  </aside>
+</section>
+
+</main>
+<script id="deck-engine-js">
+/* deck engine — one file, no dependencies, works from file:// with no network.
+   Keys: → Space PageDown next · ← PageUp previous · Home End · number+Enter go to · F fullscreen · O overview
+         S presenter window (script, next slide, clocks) · B blank · C hide progress · T reset clock
+   URLs: file.html#7 opens slide 7 · ?presenter · ?script (the talk as a page) · ?print (all slides, for PDF)
+         ?check (measures every slide and writes the result into the page for a tool to read) */
+(function () {
+  "use strict";
+  var doc = document, root = doc.documentElement, body = doc.body;
+  var params = new URLSearchParams(location.search);
+  var stage = doc.querySelector(".deck-stage");
+  if (!stage) {
+    stage = doc.createElement("main");
+    stage.className = "deck-stage";
+    Array.prototype.slice.call(doc.querySelectorAll("body > .slide")).forEach(function (s) { stage.appendChild(s); });
+    body.insertBefore(stage, body.firstChild);
+  }
+  var slides = Array.prototype.slice.call(stage.querySelectorAll(".slide"));
+  if (!slides.length) { return; }
+  var css = getComputedStyle(root);
+  var W = parseFloat(css.getPropertyValue("--deck-w")) || 1920, H = parseFloat(css.getPropertyValue("--deck-h")) || 1080;
+  var mode = params.has("presenter") ? "presenter" : params.has("script") ? "script" : params.has("print") ? "print" : params.has("check") ? "check" : "show";
+  var index = 0, step = 0, peer = null, channel = null, typed = "", startedAt = 0, overview = null, view = null;
+  root.classList.add("deck-on");
+  if (params.has("clean")) { root.classList.add("deck-clean"); }
+
+  slides.forEach(function (s, i) {
+    s.setAttribute("role", "group");
+    s.setAttribute("aria-roledescription", "slide");
+    s.setAttribute("aria-label", (i + 1) + " / " + slides.length);
+  });
+
+  function stepsOf(slide) {
+    var list = Array.prototype.slice.call(slide.querySelectorAll(".step"));
+    return list.map(function (el, i) { return { el: el, order: parseFloat(el.getAttribute("data-step")) || 0, i: i }; })
+      .sort(function (a, b) { return (a.order - b.order) || (a.i - b.i); }).map(function (x) { return x.el; });
+  }
+  function titleOf(slide) {
+    var t = slide.getAttribute("data-title");
+    if (t) { return t; }
+    var h = slide.querySelector("h1, h2, h3, .title");
+    return h ? h.textContent.replace(/\s+/g, " ").trim() : "";
+  }
+  function notesOf(slide) {
+    var n = slide.querySelector(".notes");
+    /* stage directions in brackets ([쉼] · [화면을 가리키며]) are shown apart, so nobody reads them aloud */
+    return n ? n.innerHTML.replace(/\[([^\[\]<>]{1,30})\]/g, '<span class="deck-cue">[$1]</span>') : "";
+  }
+  function secondsOf(slide) { return parseFloat(slide.getAttribute("data-seconds")) || 0; }
+  function plannedUntil(i) { var t = 0; for (var k = 0; k <= i; k++) { t += secondsOf(slides[k]); } return t; }
+  function clock(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function fit() {
+    if (mode !== "show") { return; }
+    var k = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = "translate(" + ((innerWidth - W * k) / 2) + "px," + ((innerHeight - H * k) / 2) + "px) scale(" + k + ")";
+  }
+
+  function paint() {
+    slides.forEach(function (s, i) {
+      var on = i === index;
+      s.classList.toggle("is-current", on);
+      s.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    stepsOf(slides[index]).forEach(function (el, i) { el.classList.toggle("is-shown", i < step); });
+    if (bar) { bar.firstChild.style.width = (slides.length > 1 ? (index / (slides.length - 1)) * 100 : 100) + "%"; }
+    if (count) { count.textContent = (index + 1) + " / " + slides.length; }
+    var hash = "#" + (index + 1) + (step ? "." + step : "");
+    if (location.hash !== hash) { try { history.replaceState(null, "", hash); } catch (e) { location.hash = hash; } }
+    if (overview) { markOverview(); }
+    if (view) { paintPresenter(); }
+  }
+
+  function tell() {
+    var msg = { deck: 1, type: "state", index: index, step: step };
+    try { if (peer && !peer.closed) { peer.postMessage(msg, "*"); } } catch (e) {}
+    try { if (window.opener && !window.opener.closed) { window.opener.postMessage(msg, "*"); } } catch (e) {}
+    try { if (channel) { channel.postMessage(msg); } } catch (e) {}
+  }
+
+  function show(i, s, quiet) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    var max = stepsOf(slides[i]).length;
+    s = Math.max(0, Math.min(max, s == null ? 0 : s));
+    if (!startedAt && (i !== index || s !== step)) { startedAt = Date.now(); }
+    index = i; step = s;
+    paint();
+    if (!quiet) { tell(); }
+  }
+  function next() {
+    if (step < stepsOf(slides[index]).length) { show(index, step + 1); }
+    else if (index < slides.length - 1) { show(index + 1, 0); }
+  }
+  function prev() {
+    if (step > 0) { show(index, step - 1); }
+    else if (index > 0) { show(index - 1, stepsOf(slides[index - 1]).length); }
+  }
+  function fromHash() {
+    var m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash);
+    if (m) { show(parseInt(m[1], 10) - 1, m[2] ? parseInt(m[2], 10) : 0, true); }
+    else { show(0, 0, true); }
+  }
+
+  function clone(slide) {
+    var c = slide.cloneNode(true);
+    c.removeAttribute("id");
+    Array.prototype.forEach.call(c.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+    c.classList.add("is-current");
+    return c;
+  }
+
+  /* overview */
+  function markOverview() {
+    Array.prototype.forEach.call(overview.children, function (t, i) { t.classList.toggle("is-current", i === index); });
+  }
+  function toggleOverview() {
+    if (overview) { overview.remove(); overview = null; return; }
+    overview = doc.createElement("div");
+    overview.className = "deck-overview";
+    slides.forEach(function (s, i) {
+      var t = doc.createElement("div"), f = doc.createElement("div"), cap = doc.createElement("div");
+      t.className = "deck-thumb"; f.className = "frame"; cap.className = "cap";
+      f.appendChild(clone(s));
+      cap.innerHTML = "<b>" + (i + 1) + "</b>";
+      cap.appendChild(doc.createTextNode(titleOf(s)));
+      t.appendChild(f); t.appendChild(cap);
+      t.addEventListener("click", function () { toggleOverview(); show(i, 0); });
+      overview.appendChild(t);
+    });
+    body.appendChild(overview);
+    markOverview();
+    var cur = overview.children[index];
+    if (cur && cur.scrollIntoView) { cur.scrollIntoView({ block: "center" }); }
+  }
+
+  /* presenter view */
+  function scaleFrames() {
+    Array.prototype.forEach.call(view.querySelectorAll(".now, .next"), function (box) {
+      var inner = box.querySelector(".frame-in");
+      if (inner) { inner.style.transform = "scale(" + (box.clientWidth / W) + ")"; }
+    });
+  }
+  function paintPresenter() {
+    var now = view.querySelector(".now .frame-in"), nxt = view.querySelector(".next .frame-in");
+    now.innerHTML = ""; nxt.innerHTML = "";
+    var c = clone(slides[index]);
+    stepsOf(c).forEach(function (el, i) { el.classList.toggle("is-shown", i < step); });
+    now.appendChild(c);
+    if (slides[index + 1]) { nxt.appendChild(clone(slides[index + 1])); }
+    view.querySelector(".script").innerHTML = notesOf(slides[index]) || "<p style='opacity:.5'>(이 슬라이드에는 발표 스크립트가 없습니다)</p>";
+    view.querySelector(".where").textContent = (index + 1) + " / " + slides.length + "  " + titleOf(slides[index]);
+    scaleFrames();
+    tick();
+  }
+  function tick() {
+    if (!view) { return; }
+    var elapsed = startedAt ? (Date.now() - startedAt) / 1000 : 0;
+    var plan = plannedUntil(index), total = plannedUntil(slides.length - 1);
+    view.querySelector(".elapsed").textContent = clock(elapsed);
+    var d = new Date();
+    view.querySelector(".wall").textContent = d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+    var pace = view.querySelector(".pace");
+    if (total) {
+      var before = plan - secondsOf(slides[index]);
+      var late = elapsed - plan, early = before - elapsed;
+      pace.className = "pace" + (late > 10 ? " late" : early > 10 ? " early" : "");
+      pace.textContent = "계획 " + clock(before) + "–" + clock(plan) + " / " + clock(total) + (late > 10 ? "  +" + clock(late) + " 늦음" : early > 10 ? "  " + clock(early) + " 빠름" : "");
+    } else { pace.textContent = ""; }
+  }
+  function buildPresenter() {
+    root.classList.add("deck-presenter");
+    stage.style.display = "none";
+    view = doc.createElement("div");
+    view.className = "deck-presenter-view";
+    view.innerHTML =
+      "<div class='now'><div class='frame-in'></div></div>" +
+      "<div class='side'><div class='label'>다음</div><div class='next'><div class='frame-in'></div></div><div class='label where'></div></div>" +
+      "<div class='script'></div>" +
+      "<div class='clocks'><b class='elapsed'>0:00</b><span class='pace'></span><span class='wall'></span><span>T 시계 다시 · ← → 넘기기</span></div>";
+    body.appendChild(view);
+    setInterval(tick, 500);
+    addEventListener("resize", scaleFrames);
+  }
+  function openPresenter() {
+    var url = location.pathname + "?presenter" + location.hash;
+    peer = window.open(url, "deck-presenter", "width=1280,height=800");
+  }
+
+  /* the talk as a page */
+  function buildScript() {
+    root.classList.add("deck-script");
+    stage.style.display = "none";
+    var page = doc.createElement("div"), total = 0;
+    page.className = "deck-script-view";
+    var h = doc.createElement("h1");
+    h.textContent = doc.title;
+    page.appendChild(h);
+    slides.forEach(function (s, i) {
+      var row = doc.createElement("div"), f = doc.createElement("div"), text = doc.createElement("div");
+      row.className = "row"; f.className = "frame";
+      f.appendChild(clone(s));
+      var sec = secondsOf(s);
+      total += sec;
+      text.innerHTML = "<h2>" + (i + 1) + ". </h2><div class='time'>" + (sec ? clock(sec) + " · 누적 " + clock(total) : "") + "</div>" + notesOf(s);
+      text.querySelector("h2").appendChild(doc.createTextNode(titleOf(s)));
+      row.appendChild(f); row.appendChild(text);
+      page.appendChild(row);
+    });
+    body.appendChild(page);
+  }
+
+  /* ?check: measure every slide where it is laid out, and leave the result in the page */
+  function check() {
+    var minFont = parseFloat(body.getAttribute("data-min-font")) || 24;
+    var out = { deck: 1, slides: slides.length, width: W, height: H, minFont: minFont, perSlide: [] };
+    slides.forEach(function (s, i) {
+      var r = s.getBoundingClientRect(), k = (r.width / W) || 1;
+      var over = [], small = [], smallest = null, broken = 0;
+      Array.prototype.forEach.call(s.querySelectorAll("*"), function (el) {
+        if (el.closest(".notes") || el.closest("[data-bleed]")) { return; }
+        var b = el.getBoundingClientRect();
+        if (!b.width && !b.height) { return; }
+        var tol = 2 * k;
+        if (b.right > r.right + tol || b.bottom > r.bottom + tol || b.left < r.left - tol || b.top < r.top - tol) {
+          if (over.length < 5) { over.push(el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.split(/\s+/)[0] : "")); }
+          else { over.push(""); }
+        }
+        var own = Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim().length > 1; });
+        if (own) {
+          var fs = parseFloat(getComputedStyle(el).fontSize);
+          if (smallest === null || fs < smallest) { smallest = fs; }
+          if (fs < minFont) { small.push(Math.round(fs)); }
+        }
+        if (el.tagName === "IMG" && el.complete && el.naturalWidth === 0) { broken++; }
+      });
+      var n = s.querySelector(".notes");
+      out.perSlide.push({
+        n: i + 1, title: titleOf(s), overflow: over.length, overflowAt: over.filter(Boolean),
+        smallText: small.length, smallest: smallest === null ? null : Math.round(smallest), brokenImages: broken,
+        notes: !!(n && n.textContent.trim()), steps: stepsOf(s).length
+      });
+    });
+    window.__deckCheck = out;
+    var pre = doc.createElement("pre");
+    pre.id = "deck-check";
+    pre.style.display = "none";
+    pre.textContent = JSON.stringify(out);
+    body.appendChild(pre);
+    root.setAttribute("data-deck-check", "done");
+  }
+
+  /* chrome */
+  var bar = null, count = null;
+  if (mode === "show") {
+    bar = doc.createElement("div"); bar.className = "deck-bar"; bar.appendChild(doc.createElement("i"));
+    count = doc.createElement("div"); count.className = "deck-count";
+    body.appendChild(bar); body.appendChild(count);
+  }
+
+  function key(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) { return; }
+    var t = e.target && e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT" || (e.target && e.target.isContentEditable)) { return; }
+    var k = e.key;
+    if (/^\d$/.test(k)) { typed += k; return; }
+    if (k === "Enter" && typed) { show(parseInt(typed, 10) - 1, 0); typed = ""; e.preventDefault(); return; }
+    typed = "";
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter" || k === "ArrowDown" || k === "n") { next(); }
+    else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace" || k === "ArrowUp" || k === "p") { prev(); }
+    else if (k === "Home") { show(0, 0); }
+    else if (k === "End") { show(slides.length - 1, 0); }
+    else if (k === "t" || k === "T") { startedAt = Date.now(); tick(); }
+    else if (mode !== "show") { return; }
+    else if (k === "f" || k === "F") { if (doc.fullscreenElement) { doc.exitFullscreen(); } else if (root.requestFullscreen) { root.requestFullscreen(); } }
+    else if (k === "o" || k === "O" || (k === "Escape" && overview)) { toggleOverview(); }
+    else if (k === "s" || k === "S") { openPresenter(); }
+    else if (k === "b" || k === "B" || k === ".") { root.classList.toggle("deck-blank"); }
+    else if (k === "c" || k === "C") { root.classList.toggle("deck-clean"); }
+    else { return; }
+    e.preventDefault();
+  }
+
+  function listen() {
+    addEventListener("keydown", key);
+    addEventListener("hashchange", fromHash);
+    addEventListener("message", function (e) {
+      var m = e.data;
+      if (m && m.deck === 1 && m.type === "state" && (m.index !== index || m.step !== step)) { show(m.index, m.step, true); }
+    });
+    try {
+      channel = new BroadcastChannel("deck:" + location.pathname);
+      channel.onmessage = function (e) {
+        var m = e.data;
+        if (m && m.deck === 1 && m.type === "state" && (m.index !== index || m.step !== step)) { show(m.index, m.step, true); }
+      };
+    } catch (e) { channel = null; }
+  }
+
+  if (mode === "print" || mode === "check") {
+    root.classList.add("deck-print", "deck-all-steps");
+    if (mode === "check") {
+      var run = function () { setTimeout(check, 60); };
+      var ready = doc.fonts && doc.fonts.ready ? doc.fonts.ready : null;
+      if (doc.readyState === "complete") { ready ? ready.then(run, run) : run(); }
+      else { addEventListener("load", function () { ready ? ready.then(run, run) : run(); }); }
+    }
+  } else if (mode === "script") {
+    buildScript();
+  } else {
+    if (mode === "presenter") { buildPresenter(); }
+    listen();
+    fromHash();
+    if (mode === "show") {
+      fit();
+      addEventListener("resize", fit);
+      stage.addEventListener("click", function (e) {
+        if (e.target.closest("a, button, input, textarea, select, video, audio, [data-no-advance]")) { return; }
+        next();
+      });
+      var x0 = null;
+      stage.addEventListener("touchstart", function (e) { x0 = e.changedTouches[0].clientX; }, { passive: true });
+      stage.addEventListener("touchend", function (e) {
+        if (x0 === null) { return; }
+        var dx = e.changedTouches[0].clientX - x0;
+        x0 = null;
+        if (dx < -40) { next(); } else if (dx > 40) { prev(); }
+      }, { passive: true });
+    }
+  }
+  window.deck = { next: next, prev: prev, show: show, state: function () { return { index: index, step: step, slides: slides.length }; } };
+})();
+</script>
+</body>
+</html>

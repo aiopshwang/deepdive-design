@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 350" width="1280" height="350" role="img" aria-label="How deepdive-design works: brief, scout, full size, capture, lift, drafts, trace, finish">
+<title>How deepdive-design works: brief, scout, full size, capture, lift, drafts, trace, finish</title>
+<rect width="1280" height="350" rx="20" fill="#ffffff"/>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', Helvetica, Arial, sans-serif">
+<rect x="30" y="28" width="282" height="118" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="50" y="60" font-size="15" font-weight="700" fill="#64748b">1</text>
+<text x="76" y="62" font-size="23" font-weight="800" fill="#0f172a">Brief</text>
+<text x="50" y="100" font-size="15" fill="#334155">reads what you mean;</text>
+<text x="50" y="124" font-size="15" fill="#334155">criteria before looking</text>
+<path d="M317 87 h14 m-6 -6 l6 6 -6 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="338" y="28" width="282" height="118" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="358" y="60" font-size="15" font-weight="700" fill="#64748b">2</text>
+<text x="384" y="62" font-size="23" font-weight="800" fill="#0f172a">Scout</text>
+<text x="358" y="100" font-size="15" fill="#334155">3+ galleries, 2+ pages,</text>
+<text x="358" y="124" font-size="15" fill="#334155">12+ candidates</text>
+<path d="M625 87 h14 m-6 -6 l6 6 -6 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="646" y="28" width="282" height="118" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="666" y="60" font-size="15" font-weight="700" fill="#ea580c">3</text>
+<text x="692" y="62" font-size="23" font-weight="800" fill="#9a3412">Full size</text>
+<text x="666" y="100" font-size="15" fill="#334155">opens the real screens,</text>
+<text x="666" y="124" font-size="15" fill="#334155">logs what it saw</text>
+<path d="M933 87 h14 m-6 -6 l6 6 -6 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="954" y="28" width="282" height="118" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="974" y="60" font-size="15" font-weight="700" fill="#ea580c">4</text>
+<text x="1000" y="62" font-size="23" font-weight="800" fill="#9a3412">Capture</text>
+<text x="974" y="100" font-size="15" fill="#334155">HTML + every stylesheet,</text>
+<text x="974" y="124" font-size="15" fill="#334155">tokens and a layout map</text>
+<rect x="30" y="178" width="282" height="118" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="50" y="210" font-size="15" font-weight="700" fill="#64748b">5</text>
+<text x="76" y="212" font-size="23" font-weight="800" fill="#0f172a">Lift</text>
+<text x="50" y="250" font-size="15" fill="#334155">whole sections, with</text>
+<text x="50" y="274" font-size="15" fill="#334155">the CSS that styles them</text>
+<path d="M317 237 h14 m-6 -6 l6 6 -6 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="338" y="178" width="282" height="118" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="358" y="210" font-size="15" font-weight="700" fill="#64748b">6</text>
+<text x="384" y="212" font-size="23" font-weight="800" fill="#0f172a">Drafts</text>
+<text x="358" y="250" font-size="15" fill="#334155">three, each on a</text>
+<text x="358" y="274" font-size="15" fill="#334155">different reference layout</text>
+<path d="M625 237 h14 m-6 -6 l6 6 -6 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="646" y="178" width="282" height="118" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="666" y="210" font-size="15" font-weight="700" fill="#ea580c">7</text>
+<text x="692" y="212" font-size="23" font-weight="800" fill="#9a3412">Trace</text>
+<text x="666" y="250" font-size="15" fill="#334155">counts the drafts' CSS</text>
+<text x="666" y="274" font-size="15" fill="#334155">against the references</text>
+<path d="M933 237 h14 m-6 -6 l6 6 -6 6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="954" y="178" width="282" height="118" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="974" y="210" font-size="15" font-weight="700" fill="#64748b">8</text>
+<text x="1000" y="212" font-size="23" font-weight="800" fill="#0f172a">Finish</text>
+<text x="974" y="250" font-size="15" fill="#334155">a web page, or an HTML</text>
+<text x="974" y="274" font-size="15" fill="#334155">deck + timed talk script</text>
+<path d="M1171 147 v6 q0 8 -8 8 H179 q-8 0 -8 8 v4 m-6 -6 l6 6 6 -6" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="30" y="316" width="16" height="16" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="54" y="329" font-size="14" fill="#334155">recorded or counted by the tool</text>
+<rect x="400" y="316" width="16" height="16" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="424" y="329" font-size="14" fill="#334155">done by the agent, guided by the skill</text>
+</g>
+</svg>

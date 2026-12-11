@@ -12,6 +12,7 @@
 - AVIF 그림(Webflow 의 CDN)은 그림 보기 도구가 열지 못했다. `detail` 이 옆에 PNG 사본을 만든다.
 - 갤러리 안내에 2026-12-11 에 실제로 열어 본 것을 곳마다 적었다: 막힌 곳(Deck.Gallery 403 · Siteinspire 429), 스크립트가 그리는 곳(Pitch · Refero), Lapa Ninja 의 원래 크기 그림이 막힌 것, PPTNest 그림이 960px 인 것.
 - 시험 76개(새 시험은 실제 쪽의 꼴을 본뜬 것).
+- 저장소: 영문 README 와 한국어 README, 배너 · 흐름도 · 결과물 화면(`assets/make_assets.py` 가 `examples/` 를 찍어 만든다), 예시 결과물(`examples/`: 도자기 공방 시안 셋 · 대본이 붙은 피칭 자료)과 GitHub Pages 첫 화면, CI 시험, CONTRIBUTING · SECURITY.
 
 ## 0.1.0 — 2026-12-10
 

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>흙과불 — 이천의 작은 도자기 공방</title>
+<meta name="description" content="이천에서 흙을 빚고 장작불로 굽는 작은 도자기 공방, 흙과불의 시안 B.">
+<style>
+/* @ref R03 */
+:root {
+  --paper: #f6f5f1;
+  --paper-2: #ecebe5;
+  --ink: #111111;
+  --grey: #6f6f6a;
+  --signal: #ff4d00;
+  --rule: 1px solid #111111;
+  --pad: clamp(20px,4vw,56px);
+}
+/* @ref R03 */
+* { box-sizing: border-box; }
+/* @ref R03 */
+body { margin: 0; background: var(--paper); color: var(--ink); font-size: 18px; line-height: 1.5; }
+/* @ref R03 */
+a { color: inherit; text-decoration: none; }
+/* @ref R03 */
+.f-name { font-weight: 700; letter-spacing: -.02em; }
+/* @ref R03 */
+.f-huge { margin: 0; font-size: clamp(56px,10.5vw,168px); line-height: .9; letter-spacing: -.055em; font-weight: 700; }
+/* @ref R03 */
+.f-h2 { margin: 0; font-size: 14px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); }
+/* @ref R03 */
+.f-big-link { font-size: clamp(32px,6vw,96px); letter-spacing: -.04em; font-weight: 700; }
+/* @ref R03 */
+.f-works { display: grid; grid-template-columns: repeat(4,1fr); grid-auto-rows: 260px; grid-auto-flow: dense; gap: 2px; background: var(--ink); container-type: inline-size; container-name: works; }
+/* @ref R03 */
+.f-work { position: relative; display: block; overflow: hidden; background: var(--paper); }
+/* @ref R03 */
+.f-work--wide { grid-column: span 2; }
+/* @ref R03 */
+.f-work--tall { grid-row: span 2; }
+/* @ref R03 */
+.f-work__img { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+/* @ref R03 */
+.f-work:hover .f-work__img { transform: scale(1.03); }
+/* @ref R03 */
+.f-work__cap { position: absolute; left: 16px; bottom: 14px; display: flex; gap: 10px; align-items: baseline; font-size: 14px; background: var(--paper); padding: 4px 8px; }
+/* @ref R03 */
+@container works (max-width:700px) {
+  .f-work--wide { grid-column: span 4; }
+  .f-work { grid-column: span 2; }
+}
+/* @ref R03 */
+.f-top { display: flex; justify-content: space-between; align-items: baseline; padding: 24px var(--pad); border-bottom: var(--rule); }
+/* @ref R03 */
+.f-top nav { display: flex; gap: 28px; }
+/* @ref R03 */
+.f-top nav a:hover, .f-big-link a:hover { color: var(--signal); }
+/* @ref R03 */
+.f-intro { padding: clamp(64px,10vw,140px) var(--pad) 56px; border-bottom: var(--rule); }
+/* @ref R03 */
+.f-accent { color: var(--signal); }
+/* @ref R03 */
+.f-meta { margin: 32px 0 0; color: var(--grey); }
+/* @ref R03 */
+.f-about, .f-services { display: grid; grid-template-columns: 1fr 2fr; gap: var(--pad); padding: 72px var(--pad); border-top: var(--rule); }
+/* @ref R03 */
+.f-about { background: var(--paper-2); }
+/* @ref R03 */
+.f-about__body p { margin: 0 0 1em; max-width: 58ch; }
+/* @ref R03 */
+.f-list { margin: 0; padding: 0; list-style: none; }
+/* @ref R03 */
+.f-list li { display: flex; gap: 24px; padding: 18px 0; border-bottom: var(--rule); }
+/* @ref R03 */
+.f-list span { color: var(--grey); font-variant-numeric: tabular-nums; }
+/* @ref R03 */
+.f-contact { padding: 96px var(--pad); border-top: var(--rule); }
+/* @ref R03 */
+.f-big-link { margin: 0; }
+/* @ref R03 */
+.f-foot { display: flex; justify-content: space-between; padding: 24px var(--pad); border-top: var(--rule); color: var(--grey); }
+/* @ref R03 */
+@media (max-width:760px) {
+  .f-about, .f-services { grid-template-columns: 1fr; }
+}
+
+/* @ref mine */
+:root { --paper: #f3e8d6; --paper-2: #e6d5ba; --ink: #2b1d14; --grey: #75634f; --signal: #bd3f17; --rule: 1px solid #2b1d14; }
+/* @ref mine */
+body { font-family: "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; font-size: 17px; line-height: 1.75; }
+/* @ref mine */
+.f-huge { font-size: clamp(46px,8.6vw,132px); line-height: 1.08; letter-spacing: -.035em; word-break: keep-all; }
+/* @ref mine */
+.f-big-link { font-size: clamp(26px,5vw,80px); line-height: 1.2; letter-spacing: -.03em; word-break: keep-all; overflow-wrap: anywhere; }
+/* @ref mine */
+.f-h2 { letter-spacing: .04em; text-transform: none; font-size: 15px; }
+/* @ref mine */
+.f-work__cap { background: var(--paper); border-radius: 999px; padding: 4px 12px; }
+/* @ref mine */
+.f-work__cap b { font-weight: 700; }
+/* @ref mine */
+.f-c1 { background: radial-gradient(70% 70% at 45% 40%,#e0cfae,#c9b08a); }
+/* @ref mine */
+.f-c2 { background: linear-gradient(160deg,#d8683a,#a8340f); }
+/* @ref mine */
+.f-c3 { background: linear-gradient(160deg,#b4bba3,#7f8c6c); }
+/* @ref mine */
+.f-c4 { background: linear-gradient(160deg,#4a3527,#251810); }
+/* @ref mine */
+.f-c5 { background: radial-gradient(60% 80% at 60% 50%,#d9bf94,#b99868); }
+/* @ref mine */
+.f-work__img { box-shadow: inset 0 0 70px rgba(60,30,10,.2); }
+/* @ref mine */
+.f-meta { max-width: 40ch; word-break: keep-all; }
+/* @ref mine */
+.f-about__body p, .f-list li { word-break: keep-all; }
+/* @ref mine */
+.f-foot { flex-wrap: wrap; gap: 8px 24px; font-size: 14px; }
+/* @ref mine */
+.f-top nav { flex-wrap: wrap; gap: 8px 20px; font-size: 15px; }
+</style>
+</head>
+<body>
+<header class="f-top" data-ref="R03 top">
+  <a class="f-name" href="#top">흙과불</a>
+  <nav aria-label="주 메뉴"><a href="#work">작품</a><a href="#about">공방 소개</a><a href="#contact">문의</a></nav>
+</header>
+<main id="top">
+  <section class="f-intro" data-ref="R03 intro">
+    <h1 class="f-huge">흙을 빚고<br>불에 구워<br><span class="f-accent">손에 남는 그릇.</span></h1>
+    <p class="f-meta">경기 이천 · 장작가마 도자기 공방 · 주말 물레 수업 받습니다</p>
+  </section>
+  <section class="f-works" id="work" aria-label="최근 작품" data-ref="R03 works">
+    <a class="f-work f-work--wide" href="#w1"><span class="f-work__img f-c1" role="img" aria-label="재유약 막사발 사진 자리"></span><span class="f-work__cap"><b>막사발</b> 재유약, 2026</span></a>
+    <a class="f-work f-work--tall" href="#w2"><span class="f-work__img f-c2" role="img" aria-label="불길에 붉게 변한 화병 사진 자리"></span><span class="f-work__cap"><b>불꽃 화병</b> 철유, 2026</span></a>
+    <a class="f-work" href="#w3"><span class="f-work__img f-c3" role="img" aria-label="청자빛 찻잔 사진 자리"></span><span class="f-work__cap"><b>찻잔</b> 청자빛, 2025</span></a>
+    <a class="f-work" href="#w4"><span class="f-work__img f-c4" role="img" aria-label="검은 유약의 항아리 사진 자리"></span><span class="f-work__cap"><b>검은 항아리</b> 흑유, 2025</span></a>
+    <a class="f-work f-work--wide" href="#w5"><span class="f-work__img f-c5" role="img" aria-label="넓은 접시들 사진 자리"></span><span class="f-work__cap"><b>밥상 접시</b> 분청, 2024</span></a>
+  </section>
+  <section class="f-about" id="about" data-ref="R03 about">
+    <h2 class="f-h2">공방 소개</h2>
+    <div class="f-about__body">
+      <p>흙과불은 이천 도자기 마을에서 두 사람이 꾸리는 작은 공방입니다. 이천에서 난 흙을 직접 풀어 물레에 올리고, 나무로 불을 때서 굽습니다.</p>
+      <p>매끈하게 떨어지는 그릇보다, 손자국과 불길 자국이 남은 그릇을 만듭니다. 매일 쓰는 밥그릇과 찻잔이 주로 나옵니다.</p>
+    </div>
+  </section>
+  <section class="f-services" data-ref="R03 services">
+    <h2 class="f-h2">하는 일</h2>
+    <ul class="f-list">
+      <li><span>01</span>생활 그릇 만들기와 판매</li>
+      <li><span>02</span>주말 물레 수업</li>
+      <li><span>03</span>식당 · 카페 주문 제작</li>
+      <li><span>04</span>가마 불 때는 날 구경</li>
+    </ul>
+  </section>
+  <section class="f-contact" id="contact" data-ref="R03 contact">
+    <p class="f-big-link"><a href="#contact">hello@heuk-bul.example</a></p>
+  </section>
+</main>
+<footer class="f-foot" data-ref="R03 foot">
+  <p>© 2026 흙과불</p>
+  <p>경기 이천시 흙가마길 00</p>
+  <p>화~일 10:00–18:00</p>
+</footer>
+</body>
+</html>

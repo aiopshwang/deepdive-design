@@ -1,117 +1,243 @@
-# deepdive-design — 참고처를 깊게 보고, 그 코드로 짓는 웹 · 발표 디자인 스킬
+<p align="center">
+  <img src="assets/banner.svg" alt="deepdive-design: real references, seen at full size. Drafts built from their actual code." width="100%">
+</p>
 
-Claude Code 와 Codex 에서 쓰는 [에이전트 스킬](https://agentskills.io)입니다. 에이전트가 웹디자이너 · 발표 디자이너로 일하게 합니다: 사용자가 원하는 느낌을 읽고, 레퍼런스 갤러리를 깊게 뒤져 맞는 참고처를 고르고, **원래 크기로 보고**, 고른 참고처의 **실제 HTML · CSS 에서 배치와 부품을 뜯어** 시안을 짓고, 시안이 참고처의 코드에서 왔는지 도구로 맞댄 뒤, 웹 퍼블리싱이나 **HTML 발표 자료와 발표 스크립트**로 마무리합니다.
+<p align="center">
+  <b>English</b> · <a href="README.ko.md">한국어</a>
+</p>
 
-[deepdive](https://github.com/aiopshwang/deepdive-skill) 의 절차(깊이 점검 · 먼저 말하기 · 실물 · 읽은 곳 · 다른 눈 · 영수증)와 장부 도구 위에서 돕니다. 스킬의 이름은 `design` 입니다.
+<p align="center">
+  <a href="https://github.com/aiopshwang/deepdive-design/actions/workflows/tests.yml"><img src="https://github.com/aiopshwang/deepdive-design/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <a href="https://github.com/aiopshwang/deepdive-design/releases"><img src="https://img.shields.io/github/v/release/aiopshwang/deepdive-design?color=f59e0b" alt="release"></a>
+  <img src="https://img.shields.io/badge/python-3.9%2B%20·%20stdlib%20only-3776ab" alt="Python 3.9+, standard library only">
+  <img src="https://img.shields.io/badge/Claude%20Code-plugin%20%2B%20skill-d97757" alt="Claude Code plugin and skill">
+  <img src="https://img.shields.io/badge/Codex-plugin%20%2B%20skill-111111" alt="Codex plugin and skill">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
 
-```text
-시안의 뿌리: 시안 3 · 큰 부분 21 — 참고처에서 19 · 내가 지음 2 · 표시 없음 0 | 선언 448 가운데 참고처의 코드에 있는 것 444 (99%)
-            — 배치 240/242 · 글자 110/110 · 색 41/41 · 모양 32/34 · 움직임 3/3 · 변수 18/18 | 참고처의 한 요소에 함께 있는 규칙 68 / 69
-            | 뼈대 닮음 평균 0.93 | 쓴 참고처 3 — 코드를 연 것 3 · 원래 크기 그림이 있는 것 3 · 원래 크기로 본 기록이 있는 것 0 | 서로 닮은 시안 0쌍
+<p align="center">
+  <a href="https://aiopshwang.github.io/deepdive-design/"><b>Live examples</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#the-html-deck">HTML deck</a> ·
+  <a href="#faq">FAQ</a>
+</p>
+
+# deepdive-design — design from real references, for Claude Code and Codex
+
+**Say _"find some references and give me a few homepage options."_ Get three drafts whose layouts come from real sites' HTML and CSS, then a finished web page or an HTML presentation with a timed talk script.**
+
+deepdive-design is an [Agent Skill](https://agentskills.io) and plugin for **Claude Code** and **OpenAI Codex** that turns your agent into a web and presentation designer who actually does the homework. It scouts the reference galleries designers use, opens the candidates at full size, downloads the chosen sites' code, and builds each draft from the layout and components it found there.
+
+<p align="center">
+  <img src="assets/drafts.jpg" alt="Three homepage drafts for a pottery studio, each with a different layout" width="100%">
+</p>
+<p align="center"><sub>Three homepage drafts for a pottery studio, made by an agent following the skill. Each one takes its layout from a different reference: an editorial asymmetric grid, oversized type over a tight mosaic, and a two-column hero with a status card. <a href="https://aiopshwang.github.io/deepdive-design/examples/pottery-studio/a/">Open them live</a> · <a href="examples/pottery-studio">source</a></sub></p>
+
+## Highlights
+
+- 🔎 **Scouts the galleries designers use.** Land-book, Lapa Ninja, Siteinspire, Refero, Mobbin and Design Bookmark for the web; Deck.Gallery, Pitch, PPTNest, SlideStart and Slides.Wiki for decks. Or the links you paste.
+- 🖼️ **Looks at full size, not thumbnails.** It downloads the full screenshots, cuts tall pages into screens, and keeps a log of what it saw in each one.
+- 🧬 **Opens the code.** It captures a site's HTML and every stylesheet, extracts the design tokens and a layout map, and lifts a whole section with every rule that styles it: media queries, variables, inherited fonts, `@font-face` and `@keyframes`.
+- 🎨 **Three drafts, three layouts.** Each draft's main layout comes from a different reference, never one layout in three colourways. Every part is tagged with where it came from.
+- 🧾 **Receipts instead of adjectives.** `trace` matches each draft's CSS, declaration by declaration, against the references' code, and flags values-only drafts, look-alike drafts and references nobody opened.
+- 🌐 **Ships the page.** Semantic, responsive, accessible HTML and CSS, checked by `audit`, which also flags anything that still loads from a reference's servers.
+- 🎤 **Builds the deck and the talk.** One HTML file that works offline, with a presenter view, an overview, a rehearsal page and print-to-PDF. Every slide carries its script, and the whole talk is timed.
+- 🪶 **Light.** Python 3.9+ standard library only. Chrome is used for screenshots when it is there.
+
+## Install
+
+### Claude Code
+
+```
+/plugin install design --marketplace aiopshwang/deepdive-design
 ```
 
-이 줄은 에이전트가 쓴 것이 아닙니다. `design.py trace` 가 시안의 CSS 선언 하나하나를 받아 둔 참고처의 코드와 맞대 센 것입니다. 위의 줄은 시험장에서 Sonnet 이 이 스킬을 따라 「도자기 공방 홈페이지 시안 3개」를 만든 실제 판의 것입니다(한 판, 8분 · 도구 41번). 그 판은 그림을 열 수 없는 자리에서 돌아, 스킬의 핵심 걸음인 「원래 크기로 보고 고르기」를 해내지 못했습니다. 도구는 「원래 크기로 본 기록 0」을 그대로 세어 세 참고처를 모두 걸었습니다. 그러니 이 줄은 「코드에서 가져왔는가」의 증거이지, 웹 쪽의 「잘 보고 골랐는가」의 증거는 아닙니다.
+On older versions: `/plugin marketplace add aiopshwang/deepdive-design`, then `/plugin install design@deepdive-design`.
 
-## 무엇이 문제인가
-
-참고 사이트에서 찾아 시안을 내 달라고 하면, 에이전트는 갤러리의 작은 카드만 보고 고르고, 고른 곳의 코드는 열지 않은 채 색과 글꼴을 눈대중으로 뽑고, 같은 배치에 색만 바꾼 시안 셋을 내고, 카드를 보고도 「원래 크기로 봤다」고 씁니다. 저희가 실제로 겪은 일입니다(deepdive 의 재생 기록, 건 1). 그때의 바로잡음이 이 스킬의 규칙이 됐습니다.
-
-- 디자인을 직접 크게 보고, 그 디자인의 코드까지 쓰라는 바로잡음 → 카드는 훑음, 원래 크기 그림을 열어 본 기록(`seen`)이 있는 것만 「봤다」. 고른 참고처는 `capture` 로 코드까지 받고 `lift` 로 구획을 뜯는다.
-- 고르는 단계에서는 디자인을 보고 고르라는 바로잡음 → 고르는 단계에서 라이선스로 거르지 않는다. 실을 때는 참고처의 사진 · 로고 · 글 · 글꼴 파일을 싣지 않는다.
-- 블라인드 채점이 짚은 것: 값만이 아니라 배치와 부품을, 시안끼리 다른 배치를 → `trace` 가 건다.
-
-## 어떻게 도는가
-
-| 걸음 | 에이전트가 하는 일 | 도구 |
-|---|---|---|
-| 0. 자리와 길 | 갤러리 11곳 · 브라우저 · 그림 도구가 되는지 보고, 막힌 것은 맨 앞에 말한다 | `doctor` · `start` |
-| 1. 브리프 | 요청의 센 뜻을 읽고(알아서 잘, 딱 깔끔하고 센스 있게), 고르는 기준을 보기 전에 적는다. 사용자의 것(기존 사이트 · 브랜드)과 취향 기록을 먼저 본다 | `brief.md` · `.design/taste.md` |
-| 2. 훑기 | 갤러리 세 곳 이상, 두 쪽 이상에서 후보 열두 개 이상 | `scout` |
-| 3. 크게 보기 | 후보의 원래 크기 그림을 한 화면씩 모두 연다 | `detail` · `tiles` · `measure` |
-| 4. 안쪽 | 고른 참고처의 HTML 과 모든 스타일시트를 받아 값과 배치 지도를 뽑는다 | `capture` · `shoot` |
-| 5. 뜯기 | 구획을 그 구획을 꾸미는 CSS 전부(@media · 변수 · 물려받는 것)와 함께 | `outline` · `lift` |
-| 6. 시안 | 시안 셋, 주된 배치를 서로 다른 참고처에서. 뿌리를 `data-ref` 와 `/* @ref */` 로 표시 | — |
-| 7. 맞대기 | 선언마다 참고처의 코드와 맞대고, 값만 가져온 시안 · 닮은 시안 · 원래 크기로 안 본 참고처를 건다 | `trace` |
-| 8. 비교판 | 시안 셋을 데스크톱 · 휴대폰 폭으로 나란히 | `board` |
-| 9. 마무리 | 웹 퍼블리싱(점검까지) 또는 HTML 발표 자료 · 발표 스크립트(시간까지) | `audit` · `deck` |
-| 10–11. 확인 · 보고 | 다른 눈의 확인, 장부 · 뿌리 · 점검의 수 줄과 영수증 | `check` |
-
-절차의 본문은 [skills/design/SKILL.md](skills/design/SKILL.md) 에 있습니다. 갤러리마다 쓰는 법은 [references/galleries.md](skills/design/references/galleries.md), 퍼블리싱은 [web.md](skills/design/references/web.md), 발표 자료는 [deck.md](skills/design/references/deck.md) 에 있습니다.
-
-### HTML 발표 자료
-
-`design.py deck new` 가 엔진이 든 HTML 한 파일을 만듭니다. 두 번 눌러 열리고 인터넷 없이 돕니다. → 넘김 · 한 걸음씩 나타내기 · S 발표자 화면(이 장 · 다음 장 · 스크립트 · 계획 대비 시간) · O 한눈 보기 · `?script` 연습용 스크립트 쪽 · `?print` 인쇄(PDF). 발표 스크립트는 장마다 `<aside class="notes">` 에 말하듯이 쓰고, `deck script` 가 장마다의 시간과 누적 시간이 붙은 `script.md` 를 냅니다.
-
-## 까는 법
-
-### Claude Code — 플러그인으로
-
-```
-/plugin marketplace add aiopshwang/deepdive-design
-/plugin install design@deepdive-design
-```
-
-### Codex — 플러그인으로
+### Codex
 
 ```
 codex plugin marketplace add aiopshwang/deepdive-design
 codex plugin add design@deepdive-design
 ```
 
-Codex 의 기본 울타리(workspace-write)는 네트워크를 막는 경우가 많습니다. 갤러리를 열려면 네트워크를 연 세션에서 씁니다(예: `codex -c sandbox_workspace_write.network_access=true`. 설정 이름은 Codex 의 판에 따라 다를 수 있습니다). `design.py doctor` 가 갤러리마다 닿는지 알려 줍니다.
+Galleries need the network. In Codex's `workspace-write` sandbox, turn it on for the session, for example `codex -c sandbox_workspace_write.network_access=true`.
 
-### 두 도구 모두 — 까는 스크립트로
+### Either tool, with the installer
 
 ```
-python3 install.py            # ~/.claude/skills/design 과 ~/.codex/skills/design 에 링크로
-python3 install.py --check    # 자리마다 이 스킬과 deepdive 가 있는지
-python3 install.py --project <프로젝트 폴더>   # 그 프로젝트에만
-python3 install.py --uninstall
+git clone https://github.com/aiopshwang/deepdive-design
+python3 deepdive-design/install.py
 ```
 
-다른 설정 폴더를 쓰는 세션은 `CLAUDE_CONFIG_DIR=<그 폴더> python3 install.py` 로 따로 깝니다. [deepdive](https://github.com/aiopshwang/deepdive-skill) 도 함께 까시면 요청마다 깊이 점검이 켜집니다(deepdive-skill 을 받은 폴더에서 `python3 install.py --lang ko --hook`).
+It links the skill into `~/.claude/skills` and `~/.codex/skills`. `--project <dir>` installs it into one project, `--check` shows what is where, and `--uninstall` removes exactly what it added.
 
-## 쓰는 법
+**Check the setup:** `python3 deepdive-design/skills/design/scripts/design.py doctor` lists which galleries answer, which browser it will use for screenshots, and whether deepdive is installed alongside.
 
-평소처럼 시키면 됩니다.
+## Use
 
-- 「우리 공방 홈페이지 시안 몇 개 레퍼런스 찾아서 뽑아 줘. 따뜻한 느낌으로」
-- 「이 시안 B 로 퍼블리싱까지 해 줘」
-- 「투자자 대상 10분 발표 자료랑 스크립트 만들어 줘」
+Just ask. The skill picks up design and presentation requests on its own.
 
-필요한 것: 파이썬 3.9 이상(표준 라이브러리만), 갤러리에 닿는 네트워크, 화면을 찍으려면 Chrome · Chromium · Edge · Brave 가운데 하나.
-
-## 지금 상태: 확인한 것과 못 한 것
-
-v0.1.1 입니다. 0.1.0 은 갤러리 11곳이 모두 막힌 곳에서 지어 지어낸 시험장에서만 돌았고, 0.1.1 은 그 뒤 네트워크가 열린 맥에서 도구를 실제 갤러리에 돌려 나온 결함을 고친 판입니다([CHANGELOG](CHANGELOG.md)).
-
-### 확인한 것
-
-- **시험 76개 통과**(파이썬 3.14, macOS): CSS 해석 · 값 맞추기 · DOM · 시험장에서 갤러리 → 상세 → 코드 받기 → 뜯기 → 맞대기 → 비교판 → 장부 · 본 기록 · 발표 자료 · 퍼블리싱 점검 · 그림 재기 · 설치 · 스킬 글과 명령의 일치. 0.1.1 에서 더한 시험은 실제 갤러리 쪽의 꼴(광고 배지 · 비슷한 도구 · 단추 뒤의 사양 · 문서 링크 · 스크립트가 여는 카드)을 본떴다.
-- **실제 갤러리 11곳에 도구를 직접 돌림**(2026-12-11, 사람이 명령을 하나씩 친 판): 9곳이 열렸다. `scout` 으로 Land-book · Lapa Ninja · Design Bookmark · Mobbin · PPTNest · SlideStart · Slides.Wiki 에서 카드를 모았고(Pitch 는 브라우저로 그린 DOM 에서), `detail` 이 고친 뒤에는 웹 갤러리 다섯 곳의 실제 사이트(coframe.com · notion.com · fabiantjoeaon.com · mimosaagency.com · tailark.com 등)를 맞게 고르고 Slides.Wiki 의 Markdown 사양을 받는다. `capture` · `outline` · `lift` 는 Next.js(CSS 모듈) · Astro · Tailwind 로 지은 실제 사이트 네 곳에서 돌았다.
-- **실제 Chrome 으로 찍기**: 실제 사이트 · 뜯은 조각의 미리보기 · 스크립트가 그리는 목록의 DOM 을 Chrome 으로 찍고 떴다.
-- 실제 프레임워크 CSS(Bootstrap 5.3.3, 28만 자)를 읽어 압축본과 보통본이 같은 선언을 내는 것.
-- 시험장에서 Sonnet 이 이 스킬만 쥐고 돈 두 판: 웹 시안(8분 · 도구 41번, 시안 셋의 선언 448 가운데 444 가 참고처의 코드에 있고 서로 닮은 시안 0쌍, 없어진 사이트를 본 척하지 않음)과 투자 덱(8분 39초 · 도구 70번, 8장 · 장마다 스크립트 · 말하는 시간 5분 2초 · 슬라이드 그림 17장을 열어 본 기록). 웹 판은 그림을 한 장도 열지 못해 「원래 크기로 보고 고르기」는 덱 판에서만 확인됐다. 웹 판의 시안 B 는 영문 자간을 한글 큰 제목에 그대로 썼고 시안 C 는 메뉴 글자가 로고에 붙었으며, 덱 판의 한 장은 「15%」 뒤의 조사가 다음 줄로 떨어졌다(규칙을 스킬에 더함).
-- 발표 엔진 · 연습용 스크립트 쪽 · 시안 비교판이 실제 브라우저에서 그려지는 것. `claude plugin validate` 통과(Claude Code 2.1.325) · Codex CLI 0.153.4 가 장터를 받아들이고 플러그인을 깖.
-
-### 아직 확인하지 못한 것 · 알려진 한계
-
-- **실제 갤러리에서 에이전트가 스킬을 따라 처음부터 끝까지 도는 판.** 실제 갤러리에서는 도구를 사람이 하나씩 돌렸을 뿐, 에이전트가 브리프부터 시안 · 보고까지 돈 판은 아직 없다. 스킬이 없는 에이전트와 견준 판도 없다.
-- **막힌 갤러리:** Deck.Gallery 는 HTTP 403, Siteinspire 는 HTTP 429 로 답했다. 브라우저 도구로 연 DOM 을 넘기거나 사용자가 주소 · 화면을 준다.
-- **원래 크기 그림:** Lapa Ninja 는 CDN 이 전체 쪽 그림을 막아 썸네일만 받힌다(실제 사이트를 찍어서 본다). PPTNest 의 슬라이드 그림은 960px 이라 1000px 기준에 못 미쳐 「작다」로 나오고, `trace` 가 「원래 크기로 본 기록 없음」으로 걸 수 있다.
-- **뜯은 조각의 크기와 모양:** 큰 사이트는 구획 하나의 CSS 가 매우 크다(Notion 의 한 구획이 186KB · 선언 2,704). 그림 · 영상이 바탕인 구획은 미리보기에서 형체가 거의 사라진다.
-- `claude plugin eval` 로 시험 문제를 끝까지 돌리기 · 영어판.
-
-## 리포에 든 것
-
-| 자리 | 무엇 |
+| You say | You get |
 |---|---|
-| [`skills/design/`](skills/design/) | 스킬: `SKILL.md` · `references/`(갤러리 · 퍼블리싱 · 발표 자료 · 확인하는 눈 · 도구) · `scripts/design.py` 와 `designkit/` · `scripts/ledger.py`(deepdive 와 같은 파일) · `assets/`(발표 엔진 · 갤러리 목록) · `agents/openai.yaml`(Codex) |
-| [`bench/`](bench/) | 시험장: 지어낸 갤러리(목록 두 쪽 · 갈래 · 상세 · 스크립트가 그리는 목록 · 덱 셋과 사양)와 실제처럼 지은 참고 사이트 다섯 곳(여러 스타일시트 · 압축 CSS · 유틸리티 CSS · @import · CSS-in-JS) |
-| [`tests/`](tests/) | `python3 -m unittest discover -s tests` |
-| [`evals/`](evals/) | `claude plugin eval` 꼴의 시험 문제 셋 |
-| [`install.py`](install.py) | 깔기 · 걷기 · `--check` |
+| "Find references and give me three homepage drafts for our pottery studio. Warm feel." | Three drafts with different layouts, a comparison board, and receipts for every reference used |
+| "Here's our current site and two sites I like: … Give me options." | Your site captured first as the base, then drafts built from the two references |
+| "Take draft B to a real page." | A responsive, accessible page in `site/`, checked by `audit` |
+| "A 10-minute investor deck with a script." | `deck.html` with the script on every slide, `script.md` with per-slide times |
 
-## 라이선스
+Everything lands in your project:
+
+```
+design/<name>/
+  drafts/a/index.html · b/ · c/      each draft, with notes.md: what came from which reference, what is new
+  board.html                         the drafts side by side, desktop and phone width
+  site/                              the published page
+  deck/deck.html · script.md         the presentation and the talk
+.deepdive/<date>-<name>/             the ledger: every gallery page, screenshot and stylesheet that was opened
+```
+
+## See it
+
+### A pitch deck with a talk script
+
+<p align="center">
+  <img src="assets/slides.jpg" alt="Six slides of an eight-slide seed pitch deck" width="100%">
+</p>
+<p align="center"><sub>An eight-slide seed pitch with a talk script on every slide: 5 min 2 s of speaking time for a 5-minute slot. Slide types, palette and grid come from a deck reference; the numbers card on the business-model slide was lifted from a web reference's HTML and CSS. <a href="https://aiopshwang.github.io/deepdive-design/examples/pitch-deck/deck.html">Open the deck</a> (→ to advance, S for the presenter view)</sub></p>
+
+<p align="center">
+  <img src="assets/presenter.jpg" alt="Presenter view with the current slide, the next slide, the script and the clock" width="88%">
+</p>
+<p align="center"><sub>Press <b>S</b> for the presenter view: this slide, the next one, the script, and the clock against the plan.</sub></p>
+
+### The receipt
+
+Every report ends with a line the agent does not write. `design.py trace` counts it from the drafts and the references' saved code:
+
+```text
+Roots: drafts 3 · major parts 21 — from references 19 · mine 2 · untagged 0 | of 448 declarations, 444 are in the references' code (99%)
+     — layout 240/242 · type 110/110 · colour 41/41 · shape 32/34 · motion 3/3 · variables 18/18 | rules that sit together on one reference element 68/69
+     | skeleton match 0.93 | look-alike drafts 0
+```
+
+<sub>From the run that made the three drafts above, against the skill's reference bench; shown with English labels.</sub>
+
+## How it works
+
+<p align="center">
+  <img src="assets/how-it-works.svg" alt="How deepdive-design works: brief, scout, full size, capture, lift, drafts, trace, finish" width="100%">
+</p>
+
+| Step | What happens | Tool |
+|---|---|---|
+| **1. Brief** | Reads what you mean ("warm" becomes off-white, a serif title, tactile photos, round corners), opens your own site and brand first, and writes the criteria before looking at anything | `start` |
+| **2. Scout** | Three or more galleries, two or more pages each, twelve or more candidates; cuts them to four to eight against the criteria | `scout` |
+| **3. Full size** | Downloads the full screenshots, cuts them into screens and opens every one; logs what it saw in each | `detail` · `seen` · `measure` |
+| **4. Capture** | Downloads the chosen sites' HTML and every stylesheet, then writes the tokens (colours, type, spacing, grids, motion) and a layout map of every element | `capture` · `shoot` |
+| **5. Lift** | Takes whole sections with every rule that styles them, plus a preview page | `outline` · `lift` |
+| **6. Drafts** | Three drafts, each on a different reference's layout, with your content and typography tuned for Korean; every part tagged with its source | — |
+| **7. Trace** | Matches the drafts against the references' code, then shoots them at 1440 and 390 px and fixes what breaks | `trace` · `shoot` · `board` |
+| **8. Finish** | A published page checked by `audit`, or an HTML deck with a timed script checked by `deck check` | `audit` · `deck` |
+
+A second agent that did not see the work then re-opens the claims the result rests on, and the report ends with what was seen, what was not, and what was made up.
+
+## The HTML deck
+
+`design.py deck new` writes a single HTML file with the engine inside. Double-click it; it runs offline.
+
+| Key or address | What it does |
+|---|---|
+| → · Space · PageDown / ← · PageUp | Next and previous, step by step through builds |
+| **S** | Presenter window: this slide, the next one, the script, the clock against the plan |
+| **O** | Overview of every slide |
+| **F** · **B** · **T** | Fullscreen · blank screen · reset the clock |
+| `deck.html#7` | Open at slide 7 |
+| `?script` | The talk as a page, for rehearsing |
+| `?print` | Every slide on its own page, for PDF |
+
+`deck script` writes `script.md` with the time of every slide and the running total. `deck check` flags slides without a script, slides with too much text, a talk more than 10% off its target, and (with a browser) text that overflows or is too small.
+
+## Commands
+
+All tools are one script, `python3 skills/design/scripts/design.py <command>`, standard library only.
+
+<details>
+<summary>All 16 commands</summary>
+
+| Command | What it does |
+|---|---|
+| `doctor` | Checks which galleries answer, the browser, the image tools and deepdive |
+| `start <name> --kind web\|deck` | Creates the ledger, the brief and the output folders |
+| `scout <ledger> <gallery URL…>` | Reads gallery listings, two pages or more, into numbered candidates; reads the data that script-drawn galleries embed |
+| `detail <ledger> C03 C07…` | Opens candidates' detail pages: full-size screenshots, the live site, design-spec files |
+| `capture <ledger> <URL…>` | Downloads a site's HTML and every stylesheet; writes `tokens.md` and the layout map `outline.txt` |
+| `outline` · `lift <ledger> R02 @45` | Shows the layout map; lifts one section with the CSS that styles it |
+| `shoot <URL\|file\|R02>` | Full-page screenshots at 1440 and 390 px; `--dom` saves the page after scripts ran |
+| `tiles` · `measure` | Cuts tall screenshots into screens; measures background, margins, colours and bands of an image-only reference |
+| `seen <ledger> <image…> --what "…"` | Logs that an image was opened at full size and what was in it |
+| `trace <ledger> <drafts…>` | Matches drafts against the references' code and writes the roots into the ledger |
+| `board <ledger>` | The comparison board: every draft at desktop and phone width, with its notes |
+| `deck new\|engine\|check\|script\|pdf` | Scaffolds, checks, scripts and prints the HTML deck |
+| `audit <page…>` | Pre-publish check: head, titles, images, unnamed buttons, missing files, outside servers, contrast |
+| `check <ledger>` | Counts everything for the final report |
+
+</details>
+
+## Galleries
+
+| Gallery | For | What the skill takes from it |
+|---|---|---|
+| [Land-book](https://land-book.com/) | Landing pages, websites | Full-page screenshots and the live site |
+| [Lapa Ninja](https://www.lapa.ninja/) | Landing pages by category | Examples and the live site |
+| [Siteinspire](https://www.siteinspire.com/) | Editorial, typographic, portfolio | The live site |
+| [Refero](https://refero.design/) | Shipped product screens | Screens, fonts and colours |
+| [Mobbin](https://mobbin.com/explore/web) | Web app screens and flows | Full-size screens |
+| [Design Bookmark](https://designbookmark.com/) | UI kits and component libraries | The tool's own site and code |
+| [Deck.Gallery](https://www.deck.gallery/) | Real startup pitch decks | Slide images |
+| [Pitch](https://pitch.com/presentations) | Presentation templates | Slide order and previews |
+| [PPTNest](https://www.pptnest.com/) | Slides by slide type | Slides with design notes |
+| [SlideStart](https://www.slidestart.com/slides) | Consulting slides | Full-size slides |
+| [Slides.Wiki](https://slides.wiki/) | Fortune 100 investor decks | A Markdown design spec for each deck |
+
+How to use each one is in [references/galleries.md](skills/design/references/galleries.md). You can point the skill at your own list too.
+
+## Better with deepdive
+
+deepdive-design is built on [deepdive](https://github.com/aiopshwang/deepdive-skill), the anti-skim skill: say what you will open before you start, open the real thing, tie every point to where it was read, have a second pair of eyes check, end with receipts. It ships deepdive's ledger tool, so it runs on its own; install deepdive as well to get the depth check on every request.
+
+## FAQ
+
+**Does it just copy other people's websites?**
+It studies references the way a designer does, by opening their code, and it builds from the layout and the components it finds there. The content is always yours: it never ships a reference's photos, logos, text or font files, and `audit` flags anything that still loads from a reference's servers.
+
+**Do I need a browser?**
+No. With Chrome, Chromium, Edge or Brave installed it also takes real screenshots of reference sites and of its own drafts. Without one it works from the galleries' full-size images.
+
+**Can I give it my own references?**
+Yes. Paste links and it opens those first. Give it your current site and it captures that too, and treats your content and brand as fixed.
+
+**Where do the files go? Does anything leave my machine?**
+Into your project: drafts under `design/`, everything it downloaded under `.deepdive/`. It only fetches the galleries and sites the work needs, and it sends nothing anywhere.
+
+**How long does a run take?**
+The run that made the three drafts above took about eight minutes; the pitch deck with its script took about nine.
+
+## What is in the repository
+
+| Path | What |
+|---|---|
+| [`skills/design/`](skills/design/) | The skill: `SKILL.md` (written in Korean), references for galleries, publishing, decks and verification, the tools in `scripts/`, the deck engine in `assets/` |
+| [`examples/`](examples/) | The drafts and the deck shown above, as the agent made them |
+| [`bench/`](bench/) | A local test bench: a made-up gallery and five reference sites |
+| [`tests/`](tests/) | `python3 -m unittest discover -s tests` |
+| [`evals/`](evals/) | Eval cases in `claude plugin eval` format |
+| [`install.py`](install.py) | Installer, `--check` and `--uninstall` |
+
+## Contributing
+
+Issues and pull requests are welcome. Most useful: a gallery whose layout changed, a site that `capture` or `lift` reads wrong, or drafts you would push back on. See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are in [CHANGELOG.md](CHANGELOG.md).
+
+## License
 
 [MIT](LICENSE)
