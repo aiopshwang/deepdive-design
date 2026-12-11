@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmur — meeting notes that write themselves</title>
+<meta name="description" content="Murmur joins your calls, writes the notes, and keeps every decision and action item where your team works.">
+<style>
+/* @ref R01 */
+:root {
+  --milk: #fdfdfc; --ink: #1a1a16; --muted: #737266; --line: #ecece9; --soft: #f4f4f0;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: diatype, "diatype Fallback", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+/* @ref R01 */
+* { box-sizing: border-box; }
+/* @ref R01 */
+body { margin: 0; background: var(--milk); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+/* @ref mine */
+a { color: inherit; text-decoration: none; }
+/* @ref R01 */
+.announce { background: var(--ink); color: #ffffff; font-size: 14px; text-align: center; padding: 10px 16px; letter-spacing: 0.005em; }
+/* @ref R01 */
+.announce b { font-weight: 525; text-decoration: underline; text-underline-offset: 3px; }
+
+/* @ref R01 */
+.nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; }
+/* @ref R01 */
+.nav .box { display: flex; align-items: center; gap: 4px; background: #ffffff; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+/* @ref mine */
+.logo { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-family: var(--serif); font-size: 22px; letter-spacing: 0.02em; }
+/* @ref mine */
+.logo i { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f6c86b, #e0662f 70%); display: block; }
+/* @ref R01 */
+.nav .box a { font-size: 14px; padding: 6px 12px; border-radius: 4px; }
+/* @ref R01 */
+.nav .box a:hover { background: var(--soft); }
+/* @ref R01 */
+.btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 6px; padding: 10px 16px; font-size: 16px; font-weight: 525; border: 1px solid var(--line); background: #ffffff; }
+/* @ref R01 */
+.btn.dark { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+/* @ref R01 */
+.nav .btn { font-size: 14px; padding: 6px 12px; }
+
+/* @ref mine */
+.hero { text-align: center; padding: 88px 24px 40px; background: radial-gradient(60% 50% at 50% 30%, #f4efe2 0%, rgba(253,253,252,0) 70%); }
+/* @ref mine */
+.hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6.2vw, 84px); line-height: 1.04; letter-spacing: -0.02em; margin: 0 auto 24px; max-width: 13ch; }
+/* @ref R01 */
+.hero p { color: var(--muted); font-size: 20px; line-height: 1.5; max-width: 560px; margin: 0 auto 32px; }
+/* @ref R01 */
+.hero .ctas { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+/* @ref R01 */
+.trust { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 20px; color: var(--muted); font-size: 14px; }
+/* @ref mine */
+.trust span::before { content: "✓"; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border: 1px solid var(--line); border-radius: 50%; font-size: 10px; color: var(--ink); background: #ffffff; }
+
+/* @ref mine */
+.stage { max-width: 1120px; margin: 8px auto 0; padding: 0 24px; }
+/* @ref R01 */
+.doc { display: grid; grid-template-columns: 1.35fr 1fr; background: #ffffff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 6px -2px rgba(28,27,27,0.102), 0 28px 56px -16px rgba(28,27,27,0.302); overflow: hidden; text-align: left; }
+/* @ref R01 */
+.doc-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--milk); }
+/* @ref mine */
+.doc-head .t { font-weight: 600; font-size: 15px; }
+/* @ref R01 */
+.doc-head .meta { color: var(--muted); font-size: 12px; }
+/* @ref mine */
+.rec { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #b42318; background: #fef3f2; border-radius: 2147483647px; padding: 4px 10px; }
+/* @ref mine */
+.rec::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d92d20; box-shadow: 0 0 0 3px rgba(217,45,32,.18); }
+/* @ref mine */
+.faces { display: flex; }
+/* @ref mine */
+.faces b { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #ffffff; margin-left: -7px; display: grid; place-items: center; font-size: 10px; font-weight: 600; color: #ffffff; }
+/* @ref R01 */
+.notes { padding: 24px 28px 28px; border-right: 1px solid var(--line); }
+/* @ref R01 */
+.doc .label { font-size: 12px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+/* @ref mine */
+.notes h3 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+/* @ref R01 */
+.notes p { margin: 0 0 20px; color: #262626; font-size: 15px; line-height: 1.6; }
+/* @ref R01 */
+.decisions { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }
+/* @ref R01 */
+.decisions li { display: flex; gap: 10px; font-size: 14px; padding: 10px 12px; background: var(--soft); border-radius: 6px; }
+/* @ref mine */
+.decisions li::before { content: "◆"; color: #e0662f; font-size: 10px; line-height: 20px; }
+/* @ref R01 */
+.todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+/* @ref R01 */
+.todo li { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+/* @ref mine */
+.todo input { width: 16px; height: 16px; accent-color: #1a1a16; margin: 0; }
+/* @ref R01 */
+.todo .who { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+/* @ref R01 */
+.transcript { padding: 24px 24px 28px; background: var(--milk); display: flex; flex-direction: column; gap: 14px; }
+/* @ref R01 */
+.line { display: grid; grid-template-columns: 44px 1fr; gap: 10px; font-size: 14px; line-height: 1.55; }
+/* @ref R01 */
+.line time { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding-top: 2px; }
+/* @ref mine */
+.line b { display: block; font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+/* @ref mine */
+.line mark { background: #fbecc8; border-radius: 2px; padding: 0 2px; color: inherit; }
+/* @ref mine */
+.wave { display: flex; align-items: center; justify-content: space-between; gap: 3px; height: 28px; margin-top: auto; padding: 10px 12px; background: #ffffff; border: 1px solid var(--line); border-radius: 2147483647px; }
+/* @ref mine */
+.wave i { width: 3px; border-radius: 2px; background: #1a1a16; opacity: .85; display: block; }
+
+/* @ref R01 */
+.logos { text-align: center; padding: 72px 24px 16px; color: var(--muted); font-size: 16px; }
+/* @ref mine */
+.logos div { display: flex; justify-content: center; flex-wrap: wrap; gap: 48px; margin: 18px 0 0; font-family: var(--serif); font-size: 24px; color: #262626; opacity: .8; }
+
+/* @ref mine */
+section.routines { max-width: 1200px; margin: 0 auto; padding: 88px 24px 24px; }
+/* @ref mine */
+.sec-head { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 32px; }
+/* @ref mine */
+.sec-head h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 4vw, 52px); line-height: 1.08; letter-spacing: -0.015em; margin: 0; }
+/* @ref R01 */
+.sec-head p { color: var(--muted); font-size: 18px; line-height: 1.55; margin: 0; }
+/* @ref R01 */
+.chips { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; }
+/* @ref R01 */
+.chips span { font-size: 12px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: #ffffff; }
+/* @ref R01 */
+.chips span.on { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+/* @ref R01 */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 12px; background: #ffffff; overflow: hidden; }
+/* @ref R01 */
+.card { padding: 24px 20px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; min-height: 230px; }
+/* @ref mine */
+.card:last-child { border-right: 0; }
+/* @ref R01 */
+.card .ic { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; background: var(--soft); border: 1px solid var(--line); font-size: 15px; }
+/* @ref R01 */
+.card h4 { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+/* @ref R01 */
+.card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+/* @ref R01 */
+.card .btn { margin-top: auto; align-self: flex-start; font-size: 12px; padding: 4px 10px; }
+
+/* @ref mine */
+section.team { max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+/* @ref mine */
+.team h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 4.6vw, 60px); line-height: 1.04; letter-spacing: -0.02em; margin: 0 0 20px; }
+/* @ref R01 */
+.team p { color: var(--muted); font-size: 18px; line-height: 1.55; margin: 0 0 24px; max-width: 460px; }
+/* @ref R01 */
+.app { display: grid; grid-template-columns: 180px 1fr; border: 1px solid var(--line); border-radius: 12px; background: #ffffff; overflow: hidden; box-shadow: 0 2px 6px -2px rgba(28,27,27,0.102), 0 28px 56px -16px rgba(28,27,27,0.302); }
+/* @ref R01 */
+.side { background: var(--milk); border-right: 1px solid var(--line); padding: 14px 10px; font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+/* @ref R01 */
+.side b { padding: 6px 8px 10px; font-size: 13px; }
+/* @ref R01 */
+.side a { padding: 6px 8px; border-radius: 4px; color: var(--muted); }
+/* @ref R01 */
+.side a.on { background: var(--soft); color: var(--ink); }
+/* @ref R01 */
+.main { padding: 18px 20px; }
+/* @ref mine */
+.main h5 { margin: 0 0 14px; font-family: var(--serif); font-weight: 400; font-size: 22px; }
+/* @ref R01 */
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+/* @ref R01 */
+.row span { color: var(--muted); }
+/* @ref mine */
+.pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 2147483647px; background: #ecfdf3; color: #067647; }
+
+/* @ref R01 */
+footer { border-top: 1px solid var(--line); padding: 32px 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 14px; max-width: 1200px; margin: 0 auto; }
+
+/* @ref R01 */
+@media (max-width: 767px) {
+  .nav .box.links { display: none; }
+  .hero { padding: 56px 20px 32px; }
+  .hero p { font-size: 18px; }
+  .doc, .sec-head, section.team, .app { grid-template-columns: 1fr; }
+  .notes { border-right: 0; border-bottom: 1px solid var(--line); padding: 20px; }
+  .cards { grid-template-columns: 1fr; }
+  .card { border-right: 0; border-bottom: 1px solid var(--line); min-height: 0; }
+  .side { display: none; }
+  .logos div { gap: 24px; font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="announce" data-ref="R01">Murmur for Teams is here: one shared memory for every meeting. <b>See what's new →</b></div>
+
+<header class="nav" data-ref="R01">
+  <div class="box"><a class="logo" href="#"><i></i>murmur</a></div>
+  <nav class="box links"><a href="#">Product</a><a href="#">Teams</a><a href="#">Integrations</a><a href="#">Security</a><a href="#">Pricing</a></nav>
+  <div class="box"><a href="#" class="btn" style="border:0">Log in</a><a href="#" class="btn dark">Try it free</a></div>
+</header>
+
+<main>
+  <section class="hero" data-ref="R01">
+    <h1>Meetings that write themselves</h1>
+    <p>Murmur joins your calls on Zoom, Meet and Teams, writes the notes, and keeps every decision and action item where your team already works.</p>
+    <div class="ctas"><a href="#" class="btn dark">Start for free</a><a href="#" class="btn">Watch a 2-minute demo</a></div>
+    <div class="trust"><span>SOC 2 Type II</span><span>Never trains on your conversations</span><span>Works in 30 languages</span></div>
+  </section>
+
+  <div class="stage" data-ref="mine">
+    <article class="doc" aria-label="A meeting note written by Murmur">
+      <div class="doc-head">
+        <div><div class="t">Weekly product sync</div><div class="meta">Thursday, 10:00 – 10:42 · Google Meet · notes by Murmur</div></div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="faces"><b style="background:#e0662f">AK</b><b style="background:#3e6b57">JS</b><b style="background:#4b5bd6">MP</b><b style="background:#9a6a3a">RL</b><b style="background:#737266">+2</b></div>
+          <span class="rec">Live</span>
+        </div>
+      </div>
+      <div class="notes">
+        <p class="label">Summary</p>
+        <h3>Ship the redesigned onboarding on the 14th, behind a flag.</h3>
+        <p>The team agreed the new checklist tested well with 12 of 15 pilot users. Design will cut the import step; engineering keeps the old flow for enterprise workspaces until SSO is ready.</p>
+        <p class="label">Decisions</p>
+        <ul class="decisions">
+          <li>Launch to 20% of new signups first, then everyone after a week</li>
+          <li>Drop CSV import from day one; add it back in v2</li>
+        </ul>
+        <p class="label">Action items</p>
+        <ul class="todo">
+          <li><input type="checkbox" checked aria-label="done"> Final copy for the welcome screen <span class="who">Ana · Mon</span></li>
+          <li><input type="checkbox" aria-label="open"> Feature flag and rollout plan <span class="who">Jun · Tue</span></li>
+          <li><input type="checkbox" aria-label="open"> Tell support about the change <span class="who">Mia · Wed</span></li>
+        </ul>
+      </div>
+      <div class="transcript" aria-label="Transcript">
+        <p class="label">Transcript</p>
+        <div class="line"><time>12:04</time><div><b>Ana Kim</b>Twelve of fifteen finished the checklist without help. That's the number I wanted.</div></div>
+        <div class="line"><time>12:31</time><div><b>Jun Seo</b>Then <mark>let's ship on the 14th behind a flag</mark> and watch activation for a week.</div></div>
+        <div class="line"><time>13:02</time><div><b>Mia Park</b>Can we drop CSV import for now? Nobody in the pilot touched it.</div></div>
+        <div class="line"><time>13:10</time><div><b>Ana Kim</b>Agreed, <mark>we bring it back in v2</mark>.</div></div>
+        <div class="wave" aria-hidden="true"><i style="height:8px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:10px"></i><i style="height:16px"></i><i style="height:24px"></i><i style="height:12px"></i><i style="height:6px"></i><i style="height:18px"></i><i style="height:22px"></i><i style="height:9px"></i><i style="height:15px"></i><i style="height:25px"></i><i style="height:13px"></i><i style="height:7px"></i><i style="height:19px"></i><i style="height:11px"></i><i style="height:23px"></i><i style="height:14px"></i><i style="height:8px"></i><i style="height:17px"></i><i style="height:21px"></i><i style="height:10px"></i><i style="height:6px"></i><i style="height:15px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:24px"></i><i style="height:9px"></i><i style="height:16px"></i><i style="height:26px"></i><i style="height:11px"></i><i style="height:7px"></i><i style="height:18px"></i><i style="height:22px"></i><i style="height:13px"></i><i style="height:8px"></i><i style="height:19px"></i><i style="height:25px"></i><i style="height:10px"></i><i style="height:14px"></i><i style="height:21px"></i><i style="height:6px"></i><i style="height:17px"></i><i style="height:23px"></i><i style="height:12px"></i><i style="height:9px"></i><i style="height:20px"></i><i style="height:15px"></i><i style="height:7px"></i><i style="height:24px"></i><i style="height:11px"></i><i style="height:18px"></i><i style="height:13px"></i><i style="height:22px"></i><i style="height:8px"></i><i style="height:16px"></i></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="logos" data-ref="R01">
+    Teams that stopped taking notes
+    <div><span>Halden</span><span>Quorra</span><span>Lumenfold</span><span>Petrichor</span><span>Oakbridge</span></div>
+  </div>
+
+  <section class="routines" data-ref="mine">
+    <div class="sec-head">
+      <h2>Routines that run after every call</h2>
+      <p>Pick what should happen when a meeting ends. Murmur does it the same way every time, and asks before it sends anything.</p>
+    </div>
+    <div class="chips" data-ref="R01"><span class="on">All</span><span>Sales</span><span>Product</span><span>Hiring</span><span>1:1s</span></div>
+    <div class="cards" data-ref="R01">
+      <div class="card"><div class="ic">✦</div><h4>Decisions log</h4><p>Every "let's do it" lands in one searchable log, with who decided and when.</p><a class="btn" href="#">Set up</a></div>
+      <div class="card"><div class="ic">☑</div><h4>Action items to Linear</h4><p>Tasks become issues with an owner and a due date, linked back to the moment they came up.</p><a class="btn" href="#">Connect Linear</a></div>
+      <div class="card"><div class="ic">✉</div><h4>Follow-up email</h4><p>A draft in your voice, ready in Gmail before the next call starts. You hit send.</p><a class="btn" href="#">Connect Gmail</a></div>
+      <div class="card"><div class="ic">☼</div><h4>Friday digest</h4><p>What your team decided this week, in five lines, posted to the Slack channel you choose.</p><a class="btn" href="#">Connect Slack</a></div>
+    </div>
+  </section>
+
+  <section class="team" data-ref="mine">
+    <div>
+      <h2>Notes your whole team can trust</h2>
+      <p>Everyone gets their own Murmur, and they share one memory. Ask what was promised to a customer three calls ago and get the answer, with the line it came from.</p>
+      <a href="#" class="btn dark">Bring your team</a>
+    </div>
+    <div class="app" data-ref="R01">
+      <div class="side"><b>Northfield Inc.</b><a class="on" href="#">Overview</a><a href="#">Members</a><a href="#">Meeting types</a><a href="#">Routines</a><a href="#">Privacy</a></div>
+      <div class="main">
+        <h5>Overview</h5>
+        <div class="row">Meetings this week <span>48 · 31 h recorded</span></div>
+        <div class="row">Decisions logged <span>23</span></div>
+        <div class="row">Action items done <span>41 of 52</span></div>
+        <div class="row">Customer calls <span class="pill">All summarised</span></div>
+        <div class="row">Members <span>12 · 3 pending</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer data-ref="R01"><span>© 2026 Murmur Labs</span><span>Privacy · Terms · Security · Status</span></footer>
+</body>
+</html>

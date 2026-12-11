@@ -30,9 +30,9 @@
 deepdive-design 은 **Claude Code** 와 **OpenAI Codex** 에서 쓰는 [에이전트 스킬](https://agentskills.io)이자 플러그인입니다. 에이전트를 숙제를 제대로 해 오는 웹 · 발표 디자이너로 만듭니다. 디자이너들이 쓰는 레퍼런스 갤러리를 뒤지고, 후보를 원래 크기로 열어 보고, 고른 사이트의 코드를 받아, 거기서 찾은 배치와 컴포넌트로 시안을 하나하나 짓습니다.
 
 <p align="center">
-  <img src="assets/drafts.jpg" alt="도자기 공방 홈페이지 시안 세 개, 서로 다른 배치" width="100%">
+  <img src="assets/drafts.jpg" alt="AI 회의록 앱 Murmur 의 랜딩 페이지 시안 세 개, 시안마다 다른 실제 사이트 위에 지음" width="100%">
 </p>
-<p align="center"><sub>스킬을 따른 에이전트가 만든 도자기 공방 홈페이지 시안 세 개. 시안마다 다른 레퍼런스의 배치를 가져왔습니다: 비대칭 편집형 격자, 거대한 한글 타이포와 촘촘한 모자이크, 상태 카드가 붙은 2단 첫 화면. <a href="https://aiopshwang.github.io/deepdive-design/examples/pottery-studio/a/">바로 열어 보기</a> · <a href="examples/pottery-studio">소스</a></sub></p>
+<p align="center"><sub>Land-book 과 Lapa Ninja 를 상대로 실제로 한 번 돌린 결과: 후보 110개, 사이트 세 곳의 코드를 받아 가상의 AI 회의록 앱 Murmur 의 시안 셋을 지었습니다. A 는 <b>Town</b>, B 는 <b>Polar</b>, C 는 <b>Zero</b> 의 코드 위에 섰고, 시안의 CSS 선언 1,047개 가운데 924개가 그 코드에 있습니다. <a href="https://aiopshwang.github.io/deepdive-design/">바로 열어 보기</a> · <a href="examples/">소스와 이 판의 전체 기록</a></sub></p>
 
 ## 이런 걸 합니다
 
@@ -81,7 +81,7 @@ python3 deepdive-design/install.py
 
 | 이렇게 말하면 | 이렇게 나옵니다 |
 |---|---|
-| 「우리 공방 홈페이지 시안 몇 개 레퍼런스 찾아서 뽑아 줘. 따뜻한 느낌으로」 | 배치가 서로 다른 시안 셋, 나란히 보는 비교판, 쓴 레퍼런스마다의 영수증 |
+| 「우리 회의록 앱 랜딩 페이지 시안 몇 개 레퍼런스 찾아서 뽑아 줘」 | 배치가 서로 다른 시안 셋, 나란히 보는 비교판, 쓴 레퍼런스마다의 영수증 |
 | 「지금 우리 사이트랑 마음에 드는 사이트 두 개야: … 시안 좀」 | 지금 사이트를 먼저 받아 바탕으로 두고, 두 레퍼런스로 지은 시안 |
 | 「시안 B 로 퍼블리싱까지 해 줘」 | `site/` 에 반응형 · 접근성을 갖춘 페이지, `audit` 점검까지 |
 | 「투자자 대상 10분 발표 자료랑 대본 만들어 줘」 | 장마다 대본이 붙은 `deck.html`, 장별 시간이 적힌 `script.md` |
@@ -102,9 +102,9 @@ design/<이름>/
 ### 발표 대본이 붙은 투자 피칭 자료
 
 <p align="center">
-  <img src="assets/slides.jpg" alt="8장짜리 시드 투자 피칭 자료 가운데 6장" width="100%">
+  <img src="assets/slides.jpg" alt="Murmur 시드 투자 피칭 자료 9장 가운데 6장" width="100%">
 </p>
-<p align="center"><sub>장마다 대본이 붙은 8장짜리 시드 투자 피칭. 5분 발표에 말하는 시간 5분 2초. 장의 종류 · 색 · 격자는 발표 자료 레퍼런스에서, 사업 모델 장의 숫자 카드는 웹 레퍼런스의 HTML · CSS 에서 뜯어 왔습니다. <a href="https://aiopshwang.github.io/deepdive-design/examples/pitch-deck/deck.html">발표 자료 열기</a> (→ 로 넘기고, S 는 발표자 화면)</sub></p>
+<p align="center"><sub>장마다 대본이 붙은 Murmur 의 9장짜리 시드 투자 피칭. 7분 발표에 말하는 시간 6분 51초. 배치는 PPTNest 에서 찾은 실제 발표 자료(Snap · Flexport · Figma · ARK Invest · tag.)를 도구로 재서 가져왔고, 브랜드와 글자는 Zero 의 코드에서 왔습니다. <a href="https://aiopshwang.github.io/deepdive-design/examples/murmur/deck/deck.html">발표 자료 열기</a> (→ 로 넘기고, S 는 발표자 화면)</sub></p>
 
 <p align="center">
   <img src="assets/presenter.jpg" alt="지금 장, 다음 장, 대본, 시계가 보이는 발표자 화면" width="88%">
@@ -116,12 +116,13 @@ design/<이름>/
 보고의 끝에는 에이전트가 쓰지 않는 줄이 붙습니다. `design.py trace` 가 시안과 받아 둔 레퍼런스 코드에서 직접 셉니다:
 
 ```text
-시안의 뿌리: 시안 3 · 큰 부분 21 — 참고처에서 19 · 내가 지음 2 · 표시 없음 0 | 선언 448 가운데 참고처의 코드에 있는 것 444 (99%)
-            — 배치 240/242 · 글자 110/110 · 색 41/41 · 모양 32/34 · 움직임 3/3 · 변수 18/18 | 참고처의 한 요소에 함께 있는 규칙 68 / 69
-            | 뼈대 닮음 평균 0.93 | 서로 닮은 시안 0쌍
+시안의 뿌리: 시안 3 · 큰 부분 24 — 참고처에서 18 · 내가 지음 6 · 표시 없음 0 | 선언 1047 가운데 참고처의 코드에 있는 것 924 (88%)
+            — 배치 443/524 · 글자 194/212 · 색 144/155 · 모양 113/119 · 움직임 0/1 · 변수 29/35
+            | 참고처의 한 요소에 함께 있는 규칙 32 / 168 | 뼈대 닮음 평균 0.69
+            | 쓴 참고처 3 — 코드를 연 것 3 · 원래 크기 그림이 있는 것 3 · 원래 크기로 본 기록이 있는 것 3 | 서로 닮은 시안 0쌍
 ```
 
-<sub>위의 시안 셋을 만든 판에서, 스킬의 레퍼런스 시험장을 상대로 나온 실제 줄입니다.</sub>
+<sub>위의 시안 셋을 만든 판에서, 2026년 12월 11일 실제 갤러리를 상대로 나온 줄 그대로입니다. 갤러리마다 무엇을 봤는지는 <a href="examples/">examples/</a> 에 있습니다.</sub>
 
 ## 이렇게 돕니다
 
@@ -221,14 +222,14 @@ deepdive-design 은 겉핥기를 막는 스킬 [deepdive](https://github.com/aio
 프로젝트 안에 남습니다. 시안은 `design/`, 받은 것은 모두 `.deepdive/`. 일에 필요한 갤러리와 사이트만 받고, 어디로도 보내지 않습니다.
 
 **한 번 도는 데 얼마나 걸리나요?**
-위의 시안 셋을 만든 판은 8분쯤, 대본이 붙은 피칭 자료는 9분쯤 걸렸습니다.
+위의 판에서 첫 갤러리 쪽부터 비교판에 시안 셋이 오르기까지 14분쯤, 대본이 붙은 발표 자료는 17분쯤 더 걸렸습니다. 도구가 쓰는 시간은 짧습니다: 목록 6쪽 훑기, 후보 8개 열기, 사이트 세 곳의 코드 받기까지 3분이 안 됐습니다.
 
 ## 저장소에 든 것
 
 | 자리 | 무엇 |
 |---|---|
 | [`skills/design/`](skills/design/) | 스킬: `SKILL.md`, 갤러리 · 퍼블리싱 · 발표 자료 · 확인 안내서, `scripts/` 의 도구, `assets/` 의 발표 엔진 |
-| [`examples/`](examples/) | 위에 보인 시안과 발표 자료, 에이전트가 만든 그대로 |
+| [`examples/`](examples/) | 위에 보인 시안과 발표 자료, 에이전트가 만든 그대로, 그리고 그 판의 기록 |
 | [`bench/`](bench/) | 로컬 시험장: 지어낸 갤러리와 레퍼런스 사이트 다섯 곳 |
 | [`tests/`](tests/) | `python3 -m unittest discover -s tests` |
 | [`evals/`](evals/) | `claude plugin eval` 꼴의 시험 문제 |

@@ -85,7 +85,7 @@
 - 무엇: 실제 덱 · 보고서 · 키노트의 슬라이드를 디자인 설명과 함께 모은 곳.
 - 들어갈 곳: 장 종류 `https://www.pptnest.com/slide-type/cover-slide-examples` · `/team-slide-examples` · `/timeline-roadmap-slide-examples` · `/case-study-slide-examples` · 스타일 `https://www.pptnest.com/style/creative-presentation-design` · 덱 종류 `https://www.pptnest.com/deck-type/business-review-report-examples` · 슬라이드 하나는 `https://www.pptnest.com/slides/<이름>`.
 - 쓰는 법: 장의 목적(표지 · 목차 · 숫자 · 비교 · 팀 …)으로 먼저 찾고 스타일 · 업종으로 좁힌다. 이 곳의 안내 글도 같은 차례를 권한다.
-- 실제로 열어 본 것(2026-12-11): 장 종류 쪽에 카드 27개. 상세 쪽의 슬라이드 그림은 폭 960px 이라 도구가 「작다」로 알리지만, 이 곳에서 받을 수 있는 가장 큰 그림이다. 보고에는 「960px 로 봄」이라고 적는다.
+- 실제로 열어 본 것(2026-12-11): 장 종류 쪽에 카드 27개. 상세 쪽의 슬라이드 그림은 이름이 `-960.webp` 이지만 실제 폭은 800px 안팎이라 도구가 「작다」로 알리고, 원래 크기로 본 것으로 세지 않는다. 이 곳에서 받을 수 있는 가장 큰 그림이다. 값은 `measure` 로 재고, 보고에는 「800px 안팎으로 봄」이라고 적는다. 상세 쪽 아래에 같은 덱의 다른 장이 큰 그림으로 걸려 있다(0.1.2 부터 `detail` 은 카드의 그림을 먼저 받는다).
 
 ### SlideStart — https://www.slidestart.com/slides
 

@@ -179,7 +179,7 @@ def _card_from(node, base, page_url, group):
     inside, heading, first_internal = None, None, None
     for el, full in links:
         external = _is_external(full, page_url)
-        if external and not card.outbound:
+        if external and not card.outbound and not is_promotion(el, full):
             card.outbound = net.clean_url(full)
             continue
         if external or _is_social(full):
@@ -537,10 +537,21 @@ def dropped_filters(start, next_url):
             and not net._TRACKING.match(k)]
 
 
-def read_detail(text, page_url):
+def picture_key(url):
+    """The same picture at another size: host, folder and file name without the size the gallery put in it
+    (`-480`, `-960w`, `@2x`, `_1200x800`) or the query."""
+    parts = urllib.parse.urlsplit(url or "")
+    folder, _, name = parts.path.rpartition("/")
+    stem = re.sub(r"\.[a-z0-9]{2,5}$", "", name, flags=re.I)
+    stem = re.sub(r"[-_@](?:\d{2,4}w?|\d+x\d*|[1-4]x)$", "", stem, flags=re.I)
+    return (parts.netloc.lower(), folder, stem.lower()) if stem else None
+
+
+def read_detail(text, page_url, card_image=""):
     """Read a gallery's detail page. Returns a dict: title, description, tags, images (best first), outbound (best
     first; each says whether it is surely the reference's own site), documents (decks and reports it links to, which
-    are not pages), files, and the page's own text facts."""
+    are not pages), files, and the page's own text facts. When the listing's picture of this card is on the page,
+    that picture leads: the slides or sites around it belong to other cards."""
     root = dom.parse(text)
     base = page_url
     images, seen = [], set()
@@ -574,7 +585,8 @@ def read_detail(text, page_url):
     for node in root.find_all("meta"):
         if (node.get("property") or node.get("name") or "").lower() in ("og:image", "twitter:image", "og:image:secure_url"):
             add_image(node.get("content"), 1000, "og:image")
-    images.sort(key=lambda i: -i["weight"])
+    own = picture_key(card_image)
+    images.sort(key=lambda i: (not (own and picture_key(i["url"]) == own), -i["weight"]))
 
     title = root.find("h1") or root.find("title")
     names = " ".join(n.text(160) for n in (root.find("h1"), root.find("title")) if n is not None)

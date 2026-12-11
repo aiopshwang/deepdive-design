@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmur — your meetings, already followed up</title>
+<meta name="description" content="Murmur listens to every call, writes down what was decided, and drafts each follow-up where your team works.">
+<style>
+/* @ref R03 */
+:root {
+  --brand-ink: #2e0000; --section-light: #ece9ea; --text: #202020; --muted: #838383; --muted-2: #646464; --faint: #b3b3b3;
+  --bubble: #f0f0f0; --line: #f4f4f4; --line-2: #e0e0e0; --blue: #0090ff; --cream: #f2efe8;
+  --ink-62: color-mix(in oklab, var(--brand-ink) 62%, transparent);
+  --ink-36: color-mix(in oklab, var(--brand-ink) 36%, transparent);
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-head: geomanist, "geomanist Fallback", "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, "SF Mono", Menlo, monospace;
+  --float: 0 28px 70px -36px rgba(18,20,26,0.38), 0 12px 28px -18px rgba(18,20,26,0.16);
+  --ring: 0 0 0 1px rgba(18,20,26,0.06);
+  --stack: 0 1px 1px rgba(0,0,0,0.02), 0 2px 4px rgba(0,0,0,0.03), 0 6px 14px rgba(0,0,0,0.04), 0 14px 28px -12px rgba(0,0,0,0.06);
+}
+/* @ref R03 */
+* { box-sizing: border-box; }
+/* @ref R03 */
+body { margin: 0; background: #ffffff; color: var(--text); font-family: var(--font-sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+/* @ref mine */
+a { color: inherit; text-decoration: none; }
+/* @ref R03 */
+.wrap { max-width: calc(1200px + 2 * clamp(20px, 4vw, 40px)); margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+
+/* — nav — */
+/* @ref R03 */
+.site-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: center; padding: 12px clamp(20px, 4vw, 40px); }
+/* @ref R03 */
+.capsule { width: 100%; max-width: 1100px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 20px; background: #ffffff; border-radius: 999px; box-shadow: var(--ring), 0 2px 5px rgba(0,0,0,0.08); }
+/* @ref R03 */
+.lead { display: flex; align-items: center; gap: 13.6px; }
+/* @ref mine */
+.logo { display: flex; align-items: center; gap: 8px; font-family: var(--font-head); font-weight: 700; font-size: 18px; letter-spacing: -0.02em; color: var(--brand-ink); }
+/* @ref mine */
+.logo i { display: flex; align-items: center; gap: 2px; height: 18px; }
+/* @ref mine */
+.logo i b { width: 3px; border-radius: 999px; background: var(--brand-ink); display: block; }
+/* @ref R03 */
+.links { display: flex; gap: 4px; margin-left: 20px; font-size: 14px; font-weight: 500; color: var(--muted-2); }
+/* @ref R03 */
+.links a { padding: 6px 12px; border-radius: 999px; }
+/* @ref R03 */
+.links a:hover { background: var(--bubble); color: var(--text); }
+/* @ref R03 */
+.actions { display: flex; align-items: center; gap: 7.2px; }
+/* @ref R03 */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: background 0.16s ease, transform 160ms cubic-bezier(0.22,1,0.36,1); }
+/* @ref R03 */
+.btn.ghost { border: 1px solid var(--line-2); color: var(--text); background: #ffffff; }
+/* @ref R03 */
+.btn.brand { background: var(--brand-ink); color: #ffffff; }
+/* @ref R03 */
+.btn.brand:hover { background: color-mix(in oklab, var(--brand-ink) 88%, black); }
+/* @ref R03 */
+.btn.lg { height: 48px; padding: 0 24px; font-size: 15.2px; }
+
+/* — hero — */
+/* @ref R03 */
+.page-frame { margin: 8px; border-radius: 24px; background: linear-gradient(180deg, color-mix(in oklab, var(--section-light) 62%, #fff) 0%, color-mix(in oklab, var(--section-light) 22%, #fff) 60%, #ffffff 100%); overflow: hidden; }
+/* @ref mine */
+.hero { padding-top: 152px; text-align: center; }
+/* @ref R03 */
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 999px; background: #ffffff; box-shadow: var(--ring); font-size: 13px; font-weight: 500; color: var(--muted-2); }
+/* @ref R03 */
+.pill b { padding: 2px 8px; border-radius: 999px; background: var(--brand-ink); color: #ffffff; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; }
+/* @ref mine */
+.hero h1 { font-family: var(--font-head); font-weight: 800; font-size: clamp(44px, 6.4vw, 88px); line-height: 1; letter-spacing: -0.03em; color: var(--brand-ink); margin: 28px auto 0; max-width: 980px; }
+/* @ref R03 */
+.hero p { max-width: 640px; margin: 24px auto 0; font-size: 19px; line-height: 1.45; color: var(--ink-62); letter-spacing: -0.01em; }
+/* @ref R03 */
+.hero .cta { display: flex; justify-content: center; gap: 8px; margin-top: 32px; }
+/* @ref R03 */
+.hero small { display: block; margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+/* — product stage — */
+/* @ref mine */
+.stage { position: relative; margin: 72px auto 0; max-width: 1200px; height: 720px; }
+/* @ref mine */
+.aura { position: absolute; inset: 40px 0 0 0; border-radius: 24px 24px 0 0; background: linear-gradient(115deg, #b8c6f5 0%, #d9d3ee 28%, #efe9f0 55%, #f6f2f4 100%); overflow: hidden; }
+/* @ref R03 */
+.dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(18, 20, 26, 0.07) 1px, transparent 1px); background-size: 9px 9px; -webkit-mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 78%); mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 78%); }
+/* @ref R03 */
+.sun { position: absolute; left: -70px; bottom: -60px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient( circle closest-side at 50% 50%, rgb(246 255 0 / 0.7) 0%, rgb(246 255 0 / 0.7) 38%, rgb(246 255 0 / 0.58) 55%, rgb(246 255 0 / 0.35) 70%, rgb(246 255 0 / 0.12) 85%, transparent 100% ); }
+/* @ref mine */
+.sun::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background-image: radial-gradient(#ffffff 2.2px, transparent 2.6px); background-size: 12px 12px; opacity: 0.7; }
+/* @ref mine */
+.app { position: absolute; left: 72px; top: 96px; width: 880px; bottom: 0; background: #ffffff; border-radius: 18px 18px 0 0; box-shadow: var(--ring), var(--stack); display: grid; grid-template-columns: minmax(0,1fr) 240px; overflow: hidden; text-align: left; }
+/* @ref R03 */
+.record { padding: 20px 20px 0; border-right: 1px solid var(--line); min-width: 0; }
+/* @ref R03 */
+.rec-head { display: flex; align-items: center; gap: 12px; }
+/* @ref R03 */
+.rec-icon { width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; gap: 2px; }
+/* @ref mine */
+.rec-icon b { width: 2.5px; background: var(--text); border-radius: 999px; display: block; }
+/* @ref R03 */
+.rec-head h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+/* @ref R03 */
+.rec-head span { font-size: 12.5px; color: var(--muted); }
+/* @ref R03 */
+.tabs { display: flex; gap: 4px; margin: 16px 0 14px; font-size: 13px; color: var(--muted-2); }
+/* @ref R03 */
+.tabs span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; }
+/* @ref R03 */
+.tabs span.on { color: var(--text); box-shadow: var(--ring), 0 2px 5px rgba(0,0,0,0.08); font-weight: 500; }
+/* @ref R03 */
+.tabs em { font-style: normal; color: var(--faint); font-size: 11.5px; }
+/* @ref R03 */
+.chartcard { border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px 10px; }
+/* @ref R03 */
+.chart-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+/* @ref R03 */
+.chart-top strong { font-weight: 600; font-size: 14px; margin-right: 2px; }
+/* @ref R03 */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 12px; color: var(--muted-2); background: #ffffff; }
+/* @ref R03 */
+.chip i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+/* @ref mine */
+.chart-top .legend { margin-left: auto; display: flex; gap: 6px; }
+/* @ref mine */
+.chartcard svg { display: block; width: 100%; height: auto; margin-top: 6px; }
+/* @ref R03 */
+.month { margin: 14px 0 4px; padding: 6px 12px; border-radius: 6px; background: var(--bubble); font-size: 13px; }
+/* @ref R03 */
+.month span { color: var(--muted); margin-left: 6px; }
+/* @ref R03 */
+.event { display: grid; grid-template-columns: 19.2px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 8px 0; font-size: 13px; color: var(--muted-2); }
+/* @ref R03 */
+.event .when { color: var(--faint); font-size: 12px; }
+/* @ref R03 */
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text); font-weight: 500; margin: 0 2px; }
+/* @ref R03 */
+.ava { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; color: #ffffff; }
+/* @ref R03 */
+.quote { margin: 0 0 6px 31px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: var(--text); }
+/* @ref mine */
+.icon { width: 19px; height: 19px; border-radius: 50%; background: var(--bubble); display: flex; align-items: center; justify-content: center; color: var(--muted-2); font-size: 10px; }
+/* @ref R03 */
+.side { padding: 22px 18px; font-size: 13px; color: var(--muted); }
+/* @ref R03 */
+.side .src { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 500; font-size: 14px; }
+/* @ref mine */
+.side .src i { width: 20px; height: 20px; border-radius: 5px; background: #e6e1ff; color: #5b4bd6; font-style: normal; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+/* @ref R03 */
+.side .money { font-size: 26px; font-weight: 600; color: var(--text); letter-spacing: -0.02em; margin: 6px 0 14px; }
+/* @ref R03 */
+.side dl { display: grid; grid-template-columns: 1fr auto; gap: 10px 8px; margin: 0; }
+/* @ref R03 */
+.side dd { margin: 0; color: var(--text); text-align: right; }
+/* @ref R03 */
+.side .props { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 12px; color: var(--muted-2); }
+
+/* floating assistant */
+/* @ref R03 */
+.ask { position: absolute; right: 0; top: 56px; width: 400px; background: #ffffff; border-radius: 24px; box-shadow: var(--ring), var(--float); padding: 12px; display: flex; flex-direction: column; gap: 10px; text-align: left; z-index: 3; }
+/* @ref R03 */
+.q { padding: 12px 16px; border-radius: 18px; background: var(--bubble); font-size: 14px; font-weight: 500; color: var(--text); }
+/* @ref R03 */
+.a { padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 18px; font-size: 14px; line-height: 1.55; color: var(--text); }
+/* @ref R03 */
+.a p { margin: 0 0 14px; }
+/* @ref R03 */
+.a .row, .card .row { display: flex; gap: 6px; flex-wrap: wrap; }
+/* @ref R03 */
+.mini { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 500; border: 1px solid var(--line-2); background: #ffffff; color: var(--text); }
+/* @ref R03 */
+.mini.dark { background: var(--text); border-color: var(--text); color: #ffffff; }
+/* @ref R03 */
+.thought { font-size: 13px; color: var(--muted); padding: 2px 4px; }
+/* @ref R03 */
+.input { margin-top: auto; border: 1px solid var(--line-2); border-radius: 18px; padding: 10px 12px; font-size: 14px; color: var(--faint); }
+/* @ref R03 */
+.input div { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; color: var(--muted-2); font-size: 12px; }
+/* @ref R03 */
+.send { width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; margin-left: 8px; }
+
+/* — proof — */
+/* @ref R03 */
+.proof { display: flex; flex-direction: column; gap: 32px; align-items: center; padding-top: 72px; padding-bottom: 80px; }
+/* @ref R03 */
+.proof p { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink-62); }
+/* @ref mine */
+.marks { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px 56px; color: var(--brand-ink); }
+/* @ref mine */
+.marks span { font-size: 26px; line-height: 1; }
+
+/* — statement band — */
+/* @ref R03 */
+.band { margin: 0 8px; border-radius: 24px; background: var(--section-light); padding: clamp(80px, 11vw, 150px) 20px; text-align: center; }
+/* @ref mine */
+.band svg { display: block; margin: 0 auto 40px; }
+/* @ref R03 */
+.band h2 { font-family: var(--font-head); font-weight: 700; font-size: clamp(30px, 4.2vw, 56px); line-height: 1.1; letter-spacing: -0.02em; color: var(--brand-ink); margin: 0 auto; max-width: 1000px; }
+/* @ref R03 */
+.band h2 + h2 { margin-top: 40px; }
+/* @ref R03 */
+.band h2 span { color: var(--ink-36); }
+
+/* — follow-up section — */
+/* @ref R03 */
+.section { padding-top: clamp(56px, 6vw, 80px); padding-bottom: clamp(56px, 6vw, 80px); }
+/* @ref R03 */
+.head h2 { font-family: var(--font-head); font-weight: 700; font-size: clamp(28.8px, 3.6vw, 48px); line-height: 1.05; letter-spacing: -0.02em; color: var(--brand-ink); margin: 0; max-width: 820px; }
+/* @ref R03 */
+.head p { margin: 20px 0 0; max-width: 640px; font-size: 19px; line-height: 1.45; color: var(--ink-62); letter-spacing: -0.01em; }
+/* @ref R03 */
+.board { margin-top: 48px; padding: 12px; border-radius: 24px; background: linear-gradient(180deg, color-mix(in oklab, var(--section-light) 45%, #fff) 0%, #ffffff 100%); box-shadow: var(--ring); display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 12px; }
+/* @ref R03 */
+.table { background: #ffffff; border-radius: 18px; box-shadow: var(--ring); overflow: hidden; font-size: 14px; }
+/* @ref R03 */
+.tr { display: grid; grid-template-columns: 40px minmax(0,1.5fr) 0.9fr 0.9fr 150px; align-items: center; border-top: 1px solid var(--line); min-height: 48px; }
+/* @ref R03 */
+.tr.th { border-top: 0; min-height: 40px; color: var(--muted); font-size: 13px; }
+/* @ref R03 */
+.tr > * { padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* @ref R03 */
+.tr .who { display: flex; align-items: center; gap: 8px; }
+/* @ref R03 */
+.box { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--line-2); display: inline-flex; align-items: center; justify-content: center; color: #ffffff; font-size: 10px; }
+/* @ref R03 */
+.box.on { background: var(--text); border-color: var(--text); }
+/* @ref R03 */
+.fit { display: flex; align-items: center; gap: 4px; }
+/* @ref R03 */
+.fit b { width: 14px; height: 6px; border-radius: 999px; background: var(--line-2); display: block; }
+/* @ref mine */
+.fit.hi b.f { background: #22b573; }
+/* @ref mine */
+.fit.mid b.f { background: #f2c94c; }
+/* @ref R03 */
+.fit span { margin-left: 8px; color: var(--muted-2); font-size: 13px; }
+/* @ref R03 */
+.chat { background: #ffffff; border-radius: 18px; box-shadow: var(--ring); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+/* @ref R03 */
+.chat .reply { font-size: 14px; line-height: 1.55; padding: 0 4px; }
+/* @ref R03 */
+.card { border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: var(--stack); }
+/* @ref R03 */
+.card h4 { margin: 0; font-size: 14px; font-weight: 600; }
+/* @ref R03 */
+.card small { display: block; color: var(--muted); font-size: 12.5px; margin: 2px 0 12px; }
+
+/* — bento — */
+/* @ref R03 */
+.bento { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 48px; }
+/* @ref R03 */
+.cell { border-radius: 24px; background: #ffffff; box-shadow: var(--ring), var(--stack); padding: 20px; min-height: 260px; display: flex; flex-direction: column; }
+/* @ref R03 */
+.cell h3 { margin: auto 0 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+/* @ref R03 */
+.cell p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted-2); }
+/* @ref mine */
+.vis { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding-bottom: 20px; font-size: 13px; }
+/* @ref R03 */
+.line { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #ffffff; box-shadow: var(--ring); }
+/* @ref R03 */
+.line.soft { background: var(--bubble); box-shadow: none; }
+/* @ref R03 */
+.toggle { margin-left: auto; width: 30px; height: 18px; border-radius: 999px; background: var(--line-2); position: relative; }
+/* @ref R03 */
+.toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+/* @ref R03 */
+.toggle.on { background: var(--blue); }
+/* @ref mine */
+.toggle.on::after { left: 14px; }
+/* @ref R03 */
+.code { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; background: #1a1b1f; color: var(--cream); border-radius: 8px; padding: 12px 14px; }
+/* @ref mine */
+.code em { font-style: normal; color: #7cc4ff; }
+
+/* — closer & footer — */
+/* @ref R03 */
+.closer { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(56px, 8vw, 120px) clamp(20px, 4vw, 40px) clamp(64px, 8vw, 120px); }
+/* @ref R03 */
+.closer h2 { font-family: var(--font-head); font-weight: 800; font-size: clamp(36px, 5.2vw, 72px); line-height: 1.02; letter-spacing: -0.03em; color: var(--brand-ink); margin: 0 0 32px; max-width: 1100px; }
+/* @ref R03 */
+footer { margin: 0 8px 8px; padding: 6px; border-radius: 24px; background: var(--brand-ink); color: var(--cream); }
+/* @ref R03 */
+.foot { max-width: 1200px; margin: 0 auto; padding: 80px 40px 32px; display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; font-size: 14px; }
+/* @ref R03 */
+.foot h5 { margin: 0 0 12px; font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in oklab, var(--cream) 55%, transparent); }
+/* @ref mine */
+.foot a { display: block; padding: 3px 0; }
+/* @ref R03 */
+.foot .base { grid-column: 1 / -1; display: flex; justify-content: space-between; border-top: 1px solid rgba(242,239,232,0.08); padding-top: 20px; margin-top: 40px; color: color-mix(in oklab, var(--cream) 55%, transparent); font-size: 13px; }
+/* @ref mine */
+.foot .logo { color: var(--cream); }
+/* @ref mine */
+.foot .logo i b { background: var(--cream); }
+
+/* @ref R03 */
+@media (max-width: 899px) {
+  .links, .actions .ghost { display: none; }
+  .hero { padding-top: 120px; }
+  .stage { height: auto; margin-top: 48px; padding: 0 12px; }
+  .aura { inset: 0; border-radius: 18px; }
+  .app { position: relative; left: auto; top: auto; width: auto; margin: 28px 0 0; grid-template-columns: 1fr; border-radius: 18px 18px 0 0; }
+  .side { display: none; }
+  .ask { position: relative; top: auto; right: auto; width: auto; margin: 12px 0 24px; }
+  .chart-top .legend { display: none; }
+  .board { grid-template-columns: minmax(0,1fr); }
+  .tr { grid-template-columns: 36px minmax(0,1fr) 110px; }
+  .tr > :nth-child(3), .tr > :nth-child(4) { display: none; }
+  .bento { grid-template-columns: 1fr; }
+  .foot { grid-template-columns: 1fr 1fr; padding: 48px 20px 24px; }
+  .foot .base { flex-direction: column; gap: 6px; }
+}
+/* @ref R03 */
+@media (max-width: 639px) {
+  .hero p, .head p { font-size: 16px; }
+  .pill { font-size: 12px; max-width: 100%; text-align: left; }
+  .hero .cta { flex-direction: column; align-items: stretch; padding: 0 20px; }
+  .hero .cta .btn { justify-content: center; }
+  .marks { gap: 16px 32px; }
+  .marks span { font-size: 21px; }
+  .event { grid-template-columns: 19.2px minmax(0,1fr); }
+  .event .when { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-nav" data-ref="R03">
+  <div class="capsule">
+    <div class="lead">
+      <a class="logo" href="#"><i><b style="height:7px"></b><b style="height:14px"></b><b style="height:18px"></b><b style="height:10px"></b><b style="height:5px"></b></i>Murmur</a>
+      <nav class="links"><a href="#">Product</a><a href="#">Customers</a><a href="#">Pricing</a><a href="#">Docs</a></nav>
+    </div>
+    <div class="actions"><a class="btn ghost" href="#">Log in</a><a class="btn brand" href="#">Start for free</a></div>
+  </div>
+</header>
+
+<div class="page-frame" data-ref="R03">
+  <section class="hero wrap" data-ref="R03">
+    <span class="pill"><b>NEW</b>Murmur now drafts follow-ups in Gmail and Linear →</span>
+    <h1>Your meetings, already followed up.</h1>
+    <p>Murmur listens to every call, writes down what was decided, and drafts each follow-up where your team works. Nobody types notes again.</p>
+    <div class="cta"><a class="btn brand lg" href="#">Start for free</a><a class="btn ghost lg" href="#">Book a demo</a></div>
+    <small>Free for 20 meetings a month. Works with Zoom, Google Meet and Teams.</small>
+  </section>
+
+  <div class="stage" data-ref="R03">
+    <div class="aura"><div class="dots"></div><div class="sun"></div></div>
+
+    <div class="app">
+      <div class="record">
+        <div class="rec-head">
+          <div class="rec-icon"><b style="height:8px"></b><b style="height:16px"></b><b style="height:11px"></b><b style="height:6px"></b></div>
+          <div><h3>Halden — renewal call</h3><span>Thu, Oct 28 · 42 min · 5 people</span></div>
+        </div>
+        <div class="tabs"><span>Overview</span><span class="on">Moments</span><span>Notes <em>3</em></span><span>Tasks <em>4</em></span><span>Files <em>2</em></span></div>
+
+        <div class="chartcard">
+          <div class="chart-top">
+            <strong>Mood</strong><span class="chip">Whole call ⌄</span>
+            <span class="legend"><span class="chip"><i style="background:#e2456f"></i>Pricing</span><span class="chip"><i style="background:#3b6fd8"></i>SSO</span><span class="chip"><i style="background:#f2b33d"></i>Timeline</span><span class="chip"><i style="background:#22b573"></i>Next steps</span></span>
+          </div>
+          <svg viewBox="0 0 560 196" role="img" aria-label="Mood across the call: a dip when pricing comes up at 14 minutes, recovering after the discount is offered">
+            <g stroke="#f0f0f0" stroke-width="1">
+              <line x1="34" y1="10" x2="34" y2="150"/><line x1="70" y1="10" x2="70" y2="150"/><line x1="106" y1="10" x2="106" y2="150"/><line x1="142" y1="10" x2="142" y2="150"/><line x1="178" y1="10" x2="178" y2="150"/><line x1="214" y1="10" x2="214" y2="150"/><line x1="250" y1="10" x2="250" y2="150"/><line x1="286" y1="10" x2="286" y2="150"/><line x1="322" y1="10" x2="322" y2="150"/><line x1="358" y1="10" x2="358" y2="150"/><line x1="394" y1="10" x2="394" y2="150"/><line x1="430" y1="10" x2="430" y2="150"/><line x1="466" y1="10" x2="466" y2="150"/><line x1="502" y1="10" x2="502" y2="150"/><line x1="538" y1="10" x2="538" y2="150"/>
+            </g>
+            <g fill="#b3b3b3" font-size="9" font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="end">
+              <text x="24" y="14">100</text><text x="24" y="49">75</text><text x="24" y="84">50</text><text x="24" y="119">25</text><text x="24" y="153">0</text>
+            </g>
+            <polyline fill="none" stroke="#1f8f6a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="34,74 52,70 70,78 88,72 106,82 124,92 142,104 160,124 178,138 196,141 214,128 232,108 250,84 268,72 286,66 304,58 322,62 340,52 358,46 376,50 394,40 412,36 430,42 448,32 466,28 484,34 502,24 520,22 538,26"/>
+            <g>
+              <circle cx="52" cy="166" r="5" fill="#22b573"/><circle cx="124" cy="166" r="3.5" fill="#f2b33d"/><circle cx="178" cy="166" r="5" fill="#e2456f"/><circle cx="190" cy="166" r="3.5" fill="#e2456f"/><circle cx="250" cy="166" r="3.5" fill="#3b6fd8"/><circle cx="322" cy="166" r="3.5" fill="#f2b33d"/><circle cx="394" cy="166" r="5" fill="#3b6fd8"/><circle cx="466" cy="166" r="3.5" fill="#e2456f"/><circle cx="520" cy="166" r="5" fill="#22b573"/>
+            </g>
+            <g fill="#b3b3b3" font-size="9" font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">
+              <text x="34" y="190">0:00</text><text x="142" y="190">10:00</text><text x="250" y="190">20:00</text><text x="358" y="190">30:00</text><text x="466" y="190">40:00</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="month">This call <span>October 2026</span></div>
+        <div class="event"><span class="icon">●</span><span><span class="tag">Halden</span> asked for <span class="tag">15% off</span> if signed by <span class="tag">Nov 15</span></span><span class="when">14:02</span></div>
+        <div class="event"><span class="icon">✆</span><span><span class="tag"><span class="ava" style="background:#7c5cff">AK</span>Ana Kim</span> agreed, pending <span class="tag"><span class="ava" style="background:#e2456f">OB</span>Ola Berg</span></span><span class="when">16:40</span></div>
+        <p class="quote">“We can do fifteen if the paper is signed before the fifteenth.”</p>
+        <div class="event"><span class="icon">▦</span><span><span class="ava" style="background:#202020">JS</span> <span class="ava" style="background:#e2456f">OB</span> <span class="ava" style="background:#3b6fd8">MP</span> 3 people invited to the SSO review</span><span class="when">2d ago</span></div>
+      </div>
+
+      <aside class="side">
+        <div class="src"><i>S</i>Renewal</div>
+        <p style="margin:14px 0 0">Annual contract</p>
+        <div class="money">$48,000</div>
+        <dl><dt>Plan</dt><dd>Pro</dd><dt>Renews</dt><dd>Nov 30</dd><dt>Owner</dt><dd>Ana Kim</dd></dl>
+        <div class="props"><span>▸ Decisions</span><span>▸ Open questions</span><span>▸ Sticky notes</span><span>▸ People</span></div>
+      </aside>
+    </div>
+
+    <div class="ask">
+      <div class="q">Why did Halden push the renewal?</div>
+      <div class="a">
+        <p>Two things held it up. Their security team wants SSO on the Pro plan before legal will sign, and Ola asked for the 15% Ana offered at 14:02 in writing. Jun confirmed SSO ships Nov 20, so I drafted a follow-up with both points and the Nov 15 deadline.</p>
+        <div class="row"><span class="mini dark">Review draft</span><span class="mini">Open at 14:02</span></div>
+      </div>
+      <div class="input">Add a follow up<div><span>+</span><span>Auto ⌄<span class="send">↑</span></span></div></div>
+    </div>
+  </div>
+</div>
+
+<section class="proof wrap" data-ref="R03">
+  <p>Trusted by teams who meet a lot</p>
+  <div class="marks">
+    <span style="font-family: Georgia, serif; font-style: italic;">Halden</span>
+    <span style="font-weight: 800; letter-spacing: -0.04em;">quorra</span>
+    <span style="font-family: 'Avenir Next', Avenir, sans-serif; font-weight: 500; letter-spacing: 0.08em;">LUMENFOLD</span>
+    <span style="font-family: 'Iowan Old Style', Palatino, serif;">Petrichor</span>
+    <span style="font-weight: 600; letter-spacing: -0.02em;">◐ Oakbridge</span>
+    <span style="font-family: ui-monospace, Menlo, monospace; font-size: 22px;">northfield</span>
+  </div>
+</section>
+
+<section class="band" data-ref="R03">
+  <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><g fill="#2e0000"><rect x="4" y="26" width="6" height="12" rx="3"/><rect x="16" y="18" width="6" height="28" rx="3"/><rect x="28" y="8" width="6" height="48" rx="3"/><rect x="40" y="20" width="6" height="24" rx="3"/><rect x="52" y="12" width="6" height="40" rx="3"/><rect x="64" y="22" width="6" height="20" rx="3"/><rect x="76" y="4" width="6" height="56" rx="3"/><rect x="88" y="16" width="6" height="32" rx="3"/><rect x="100" y="24" width="6" height="16" rx="3"/><rect x="112" y="28" width="6" height="8" rx="3"/></g></svg>
+  <h2><span>Meetings end with</span> good intentions. <span>Then everyone</span> goes back to work <span>and</span> nobody writes them down.</h2>
+  <h2><span>You made the decision.</span> Murmur makes sure it happens.</h2>
+</section>
+
+<section class="section wrap" data-ref="R03">
+  <div class="head">
+    <h2>Every follow-up drafted before you are back at your desk.</h2>
+    <p>Murmur turns what people agreed to into tasks with an owner and a date. Ask it to send them, and it writes each one in your voice.</p>
+  </div>
+  <div class="board">
+    <div class="table">
+      <div class="tr th"><span><i class="box"></i></span><span>Action item</span><span>Owner</span><span>From</span><span>Confidence</span></div>
+      <div class="tr"><span><i class="box on">✓</i></span><span>Send Halden the 15% offer in writing</span><span class="who"><span class="ava" style="background:#7c5cff">AK</span>Ana Kim</span><span>Halden renewal</span><span class="fit hi"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><span>96</span></span></div>
+      <div class="tr"><span><i class="box on">✓</i></span><span>Confirm SSO ships Nov 20</span><span class="who"><span class="ava" style="background:#202020">JS</span>Jun Seo</span><span>Halden renewal</span><span class="fit hi"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><span>94</span></span></div>
+      <div class="tr"><span><i class="box on">✓</i></span><span>Share Q4 pricing deck with Quorra</span><span class="who"><span class="ava" style="background:#3b6fd8">MP</span>Mia Park</span><span>Quorra intro</span><span class="fit hi"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b></b><span>88</span></span></div>
+      <div class="tr"><span><i class="box on">✓</i></span><span>Book onboarding for Lumenfold admins</span><span class="who"><span class="ava" style="background:#7c5cff">AK</span>Ana Kim</span><span>Lumenfold kickoff</span><span class="fit hi"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b></b><span>85</span></span></div>
+      <div class="tr"><span><i class="box on">✓</i></span><span>Write up the latency regression</span><span class="who"><span class="ava" style="background:#202020">JS</span>Jun Seo</span><span>Incident review</span><span class="fit hi"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b></b><span>83</span></span></div>
+      <div class="tr"><span><i class="box on">✓</i></span><span>Send Petrichor the security answers</span><span class="who"><span class="ava" style="background:#3b6fd8">MP</span>Mia Park</span><span>Petrichor review</span><span class="fit hi"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b></b><span>82</span></span></div>
+      <div class="tr"><span><i class="box"></i></span><span>Revisit the Oakbridge seat count</span><span class="who"><span class="ava" style="background:#7c5cff">AK</span>Ana Kim</span><span>Oakbridge QBR</span><span class="fit mid"><b class="f"></b><b class="f"></b><b class="f"></b><b></b><b></b><span>71</span></span></div>
+      <div class="tr"><span><i class="box"></i></span><span>Maybe: a design review for exports</span><span class="who"><span class="ava" style="background:#3b6fd8">MP</span>Mia Park</span><span>Weekly product sync</span><span class="fit mid"><b class="f"></b><b class="f"></b><b class="f"></b><b></b><b></b><span>64</span></span></div>
+      <div class="tr"><span><i class="box"></i></span><span>Ask Northfield about a pilot</span><span class="who"><span class="ava" style="background:#202020">JS</span>Jun Seo</span><span>Northfield call</span><span class="fit mid"><b class="f"></b><b class="f"></b><b></b><b></b><b></b><span>58</span></span></div>
+    </div>
+    <div class="chat">
+      <div class="q">Draft follow-ups for everything due this week. Skip anything already in Linear.</div>
+      <div class="thought">Thought for 6s ⌄</div>
+      <div class="reply">Done. 9 items are due this week and 6 are not in Linear yet. I selected those and wrote a short note for each owner.</div>
+      <div class="card">
+        <h4>Create 6 Linear issues</h4>
+        <small>From 5 meetings · assigned to 3 people</small>
+        <div class="row"><span class="mini dark">Create issues</span><span class="mini">Edit first</span></div>
+      </div>
+      <div class="input">Add a follow up<div><span>+</span><span>Auto ⌄<span class="send">↑</span></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" data-ref="R03" style="padding-top:0">
+  <div class="head">
+    <h2>And everything a busy team needs around it.</h2>
+  </div>
+  <div class="bento">
+    <div class="cell">
+      <div class="vis">
+        <div class="line"><span class="ava" style="background:#2d8cff">Z</span>Zoom<span class="toggle on"></span></div>
+        <div class="line"><span class="ava" style="background:#1e8e3e">M</span>Google Meet<span class="toggle on"></span></div>
+        <div class="line"><span class="ava" style="background:#5b5fc7">T</span>Microsoft Teams<span class="toggle on"></span></div>
+      </div>
+      <h3>Joins on its own</h3><p>Murmur reads your calendar and joins the calls you pick. In-room meetings record from your laptop.</p>
+    </div>
+    <div class="cell">
+      <div class="vis">
+        <div class="line soft"><span class="ava" style="background:#7c5cff">AK</span><b style="font-weight:500">Ana</b>&nbsp;Can we hold the price?</div>
+        <div class="line soft"><span class="ava" style="background:#e2456f">OB</span><b style="font-weight:500">Ola</b>&nbsp;Only with SSO in place.</div>
+        <div class="line soft"><span class="ava" style="background:#202020">JS</span><b style="font-weight:500">Jun</b>&nbsp;That ships on the 20th.</div>
+      </div>
+      <h3>Names, not “Speaker 2”</h3><p>Voices are matched to the people on the invite, so every line has an owner.</p>
+    </div>
+    <div class="cell">
+      <div class="vis">
+        <div class="line"><span style="color:var(--muted)">⌕</span>What did we promise Halden?</div>
+        <div class="line soft">Oct 28 · Halden renewal · 14:02</div>
+        <div class="line soft">Oct 12 · Pricing review · 31:15</div>
+      </div>
+      <h3>Ask across every meeting</h3><p>Search by what was meant, not the exact words. Every answer links to the moment it was said.</p>
+    </div>
+    <div class="cell">
+      <div class="vis">
+        <div class="line">Record calls with guests<span class="toggle on"></span></div>
+        <div class="line">Share notes with guests<span class="toggle"></span></div>
+        <div class="line">Delete audio after 30 days<span class="toggle on"></span></div>
+      </div>
+      <h3>Private by default</h3><p>You decide who sees what. Audio can expire, and notes never train anyone’s model.</p>
+    </div>
+    <div class="cell">
+      <div class="vis" style="flex-direction:row; flex-wrap:wrap; align-content:center">
+        <span class="chip">English</span><span class="chip">한국어</span><span class="chip">Deutsch</span><span class="chip">Español</span><span class="chip">日本語</span><span class="chip">Français</span><span class="chip">Português</span><span class="chip">+ 34</span>
+      </div>
+      <h3>41 languages</h3><p>Mixed-language calls stay readable. Notes come back in the language your team works in.</p>
+    </div>
+    <div class="cell">
+      <div class="vis">
+        <div class="code"><em>GET</em> /v1/meetings/mtg_8Q2/decisions<br>{ "text": "15% if signed by Nov 15",<br>&nbsp;&nbsp;"owner": "ana@halden.example",<br>&nbsp;&nbsp;"at": "00:14:02" }</div>
+      </div>
+      <h3>API and webhooks</h3><p>Pipe decisions into your own tools, or let agents ask Murmur over MCP.</p>
+    </div>
+  </div>
+</section>
+
+<section class="closer" data-ref="R03">
+  <h2>Let the meeting write itself up.</h2>
+  <div class="cta" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center"><a class="btn brand lg" href="#">Start for free</a><a class="btn ghost lg" href="#">Book a demo</a></div>
+</section>
+
+<footer data-ref="R03">
+  <div class="foot">
+    <div><a class="logo" href="#"><i><b style="height:7px"></b><b style="height:14px"></b><b style="height:18px"></b><b style="height:10px"></b><b style="height:5px"></b></i>Murmur</a><p style="margin:14px 0 0; max-width:260px; color:color-mix(in oklab, var(--cream) 70%, transparent)">Meeting notes that write themselves, and the follow-ups too.</p></div>
+    <div><h5>Product</h5><a href="#">Notes</a><a href="#">Follow-ups</a><a href="#">Search</a><a href="#">API</a></div>
+    <div><h5>Company</h5><a href="#">Customers</a><a href="#">Careers</a><a href="#">Changelog</a></div>
+    <div><h5>Trust</h5><a href="#">Security</a><a href="#">Privacy</a><a href="#">Status</a></div>
+    <div class="base"><span>© 2026 Murmur Labs</span><span>Made for teams who meet a lot</span></div>
+  </div>
+</footer>
+
+</body>
+</html>

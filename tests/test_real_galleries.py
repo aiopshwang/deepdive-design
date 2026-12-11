@@ -8,7 +8,10 @@ import struct
 import tempfile
 import unittest
 
+import re
+
 import helpers  # noqa: F401  (puts the skill's scripts on the path)
+from helpers import SKILL
 from designkit import board, book, pix, scout
 
 
@@ -70,6 +73,54 @@ SCRIPT_OPENED_CARDS = """<!doctype html><html><head><title>Title Slide Examples 
     '<div class="sp26-card-body"><div class="sp26-card-title">Deck %d</div><div class="sp26-card-meta">BCG</div></div></a></div>' % (n, n, n)
     for n in range(1, 5))
 
+PPTNEST_DETAIL = """<!doctype html><html><head><title>Snap Consumer Report Cover Slide | PPTNest</title></head><body>
+<main class="mx-auto"><article class="py-6"><h1>Snap Consumer Report Cover Slide - Oversized Stacked Typography</h1>
+<div class="grid"><figure class="slide-frame"><button class="block w-full cursor-zoom-in">
+<img data-slide-detail-image="true" src="https://img.pptnest.com/slides/043366a3-960.webp"
+ srcSet="https://img.pptnest.com/slides/043366a3-480.webp 480w, https://img.pptnest.com/slides/043366a3-960.webp 807w" alt="Snap cover"></button></figure></div>
+<section><h3>From the same deck</h3>
+<a href="/slides/snap-intro-9a5f08"><img src="https://img.pptnest.com/slides/9a5f0870-960.webp" width="960" alt="Snap intro"></a>
+<a href="/slides/snap-divider-153ff9"><img src="https://img.pptnest.com/slides/153ff9ef-960.webp" width="960" alt="Snap divider"></a>
+</section></article></main></body></html>"""
+
+LANDBOOK_LISTING = """<!doctype html><html><head><title>SaaS websites | Land-book</title></head><body><main><div class="grid">
+%s
+</div></main></body></html>""" % "\n".join(
+    '<div class="website-item"><a href="/websites/10%d-site-%d"><img src="https://cdn.land-book.com/website/10%d/thumb.jpg" alt="Site %d"></a>'
+    '<div class="website-item-info"><a class="website-item-info-btn" href="https://try.webflow.com/4778439" title="This website is made with Webflow" rel="noopener sponsored" target="_blank"></a></div>'
+    '<h3><a href="/websites/10%d-site-%d">Site %d</a></h3>'
+    '<a href="https://site%d.example/?ref=land-book.com" rel="noopener" target="_blank">Visit</a></div>' % (n, n, n, n, n, n, n, n)
+    for n in range(1, 5))
+
+
+class PictureTest(unittest.TestCase):
+    def test_the_cards_own_picture_leads_over_the_related_slides(self):
+        info = scout.read_detail(PPTNEST_DETAIL, "https://www.pptnest.com/slides/snap-minimal-clean-cover-closing-slide-043366",
+                                 card_image="https://img.pptnest.com/slides/043366a3-480.webp")
+        self.assertIn("043366a3", info["images"][0]["url"], [i["url"] for i in info["images"]])
+
+
+class DeckEngineTest(unittest.TestCase):
+    # What a deck's own theme may name: the slide, its steps, notes and title, and the engine's states.
+    CONTENT = {"slide", "step", "notes", "title", "is-current", "is-shown"}
+
+    def _engine(self, name):
+        with open(os.path.join(SKILL, "assets", "deck", name), encoding="utf-8") as f:
+            return f.read()
+
+    def test_the_engines_own_screens_never_share_a_class_with_a_theme(self):
+        # A theme styles `.label` or `.script` for its slides; the presenter view must not pick those rules up.
+        js = self._engine("deck.js")
+        names = set()
+        for m in re.finditer(r'className\s*=\s*"([^"]*)"|class=\'([^\']*)\'|class="([^"]*)"', js):
+            names.update((m.group(1) or m.group(2) or m.group(3) or "").split())
+        for m in re.finditer(r"""querySelector(?:All)?\("([^"]*)"\)""", js):
+            names.update(re.findall(r"\.([A-Za-z][\w-]*)", m.group(1)))
+        css = self._engine("deck.css")
+        names.update(re.findall(r"\.([A-Za-z][\w-]*)", re.sub(r"/\*.*?\*/", "", css, flags=re.S)))
+        loose = sorted(n for n in names if not n.startswith("deck-") and n not in self.CONTENT)
+        self.assertEqual(loose, [])
+
 
 class SiteLinkTest(unittest.TestCase):
     def test_made_with_badges_and_sponsored_links_are_never_the_site(self):
@@ -111,6 +162,11 @@ class ListingTest(unittest.TestCase):
         self.assertEqual(cards[0].image, "https://cdn.example/654e/slide-1.avif")
         self.assertEqual(cards[0].href, "")
         self.assertIn("Deck 1", cards[0].title)
+
+    def test_a_made_with_badge_on_a_listing_card_is_not_its_site(self):
+        cards = scout.read_listing(LANDBOOK_LISTING, "https://land-book.com/design/website/saas")["cards"]
+        self.assertEqual(len(cards), 4)
+        self.assertEqual([c.outbound for c in cards], ["https://site%d.example/" % n for n in range(1, 5)])
 
     def test_a_filter_the_next_page_drops_is_named(self):
         self.assertEqual(scout.dropped_filters("https://www.slidestart.com/slides?type=Title",

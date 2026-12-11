@@ -4,8 +4,9 @@
 
     python3 assets/make_assets.py
 
-Every screen in the pictures is a real output of the skill, kept in examples/: the three homepage drafts for a
-pottery studio and the seed-pitch deck. The script shoots them with a headless browser and lays them out.
+Every screen in the pictures is a real output of the skill, kept in examples/murmur/: the three landing-page drafts
+for Murmur and its seed-pitch deck, from one run against the real galleries. The script shoots them with a headless
+browser and lays them out.
 
 Writes into assets/: banner.svg · banner.ko.svg · how-it-works.svg · how-it-works.ko.svg · drafts.jpg · slides.jpg ·
 presenter.jpg · social-preview.png
@@ -30,7 +31,7 @@ TEXT = {
         "kicker": "WEB &amp; PRESENTATION DESIGN SKILL · CLAUDE CODE &amp; CODEX",
         "line1": "Real references, seen at full size.",
         "line2": "Drafts built from their actual code.",
-        "chip": "444 / 448 declarations from the references' code",
+        "chip": "924 / 1,047 declarations from the references' code",
         "how_aria": "How deepdive-design works: brief, scout, full size, capture, lift, drafts, trace, finish",
         "steps": [("1", "Brief", "reads what you mean;", "criteria before looking"), ("2", "Scout", "3+ galleries, 2+ pages,", "12+ candidates"),
                   ("3", "Full size", "opens the real screens,", "logs what it saw"), ("4", "Capture", "HTML + every stylesheet,", "tokens and a layout map"),
@@ -44,7 +45,7 @@ TEXT = {
         "kicker": "웹 · 발표 디자인 스킬 · CLAUDE CODE &amp; CODEX",
         "line1": "레퍼런스를 원래 크기로 보고,",
         "line2": "그 사이트의 실제 코드로 시안을 짓습니다.",
-        "chip": "시안의 CSS 선언 448개 중 444개가 레퍼런스 코드에서",
+        "chip": "시안의 CSS 선언 1,047개 중 924개가 레퍼런스 코드에서",
         "how_aria": "deepdive-design 이 도는 차례: 브리프, 훑기, 크게 보기, 코드 받기, 뜯기, 시안, 맞대기, 마무리",
         "steps": [("1", "브리프", "요청의 뜻을 읽고", "보기 전에 기준을"), ("2", "훑기", "갤러리 3곳 · 2쪽 이상", "후보 12개 이상"),
                   ("3", "크게 보기", "실제 화면을 원래 크기로,", "본 것을 기록"), ("4", "코드 받기", "HTML 과 모든 스타일시트,", "값과 배치 지도"),
@@ -94,19 +95,19 @@ def capture(work):
     shots = {}
     for d in ("a", "b", "c"):
         out = os.path.join(work, "draft-%s.png" % d)
-        shoot("file://" + os.path.join(EXAMPLES, "pottery-studio", d, "index.html"), out, 1440, 900, profile)
+        shoot("file://" + os.path.join(EXAMPLES, "murmur", d, "index.html"), out, 1440, 900, profile)
         shots[d] = out
-    with open(os.path.join(EXAMPLES, "pitch-deck", "deck.html"), encoding="utf-8") as f:
+    with open(os.path.join(EXAMPLES, "murmur", "deck", "deck.html"), encoding="utf-8") as f:
         deck = f.read()
     still = os.path.join(work, "deck-still.html")  # the same deck with its fades turned off, so a shot is never mid-fade
     with open(still, "w", encoding="utf-8") as f:
         f.write(deck.replace("</head>", "<style>*,*::before,*::after{transition:none!important;animation:none!important}</style></head>", 1))
-    for n in range(1, 9):
+    for n in range(1, 10):
         out = os.path.join(work, "slide-%d.png" % n)
         shoot("file://%s#%d.9" % (still, n), out, 1920, 1080, profile)
         shots["slide-%d" % n] = out
     out = os.path.join(work, "presenter.png")
-    shoot("file://%s?presenter#5.9" % still, out, 1600, 1000, profile)
+    shoot("file://%s?presenter#4.9" % still, out, 1600, 1000, profile)
     shots["presenter"] = out
     return shots
 
@@ -223,7 +224,7 @@ def main():
         to_jpeg(png, os.path.join(HERE, "drafts.jpg"), quality=88)
 
         # six slides of the deck
-        picks = (1, 2, 4, 5, 6, 8)
+        picks = (1, 2, 4, 5, 6, 9)
         body = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:36px">%s</div>' % "".join(
             '<div class="slide"><img src="file://%s"></div>' % shots["slide-%d" % n] for n in picks)
         png = os.path.join(work, "slides.png")

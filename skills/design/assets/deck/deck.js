@@ -121,7 +121,7 @@
     overview.className = "deck-overview";
     slides.forEach(function (s, i) {
       var t = doc.createElement("div"), f = doc.createElement("div"), cap = doc.createElement("div");
-      t.className = "deck-thumb"; f.className = "frame"; cap.className = "cap";
+      t.className = "deck-thumb"; f.className = "deck-frame"; cap.className = "deck-cap";
       f.appendChild(clone(s));
       cap.innerHTML = "<b>" + (i + 1) + "</b>";
       cap.appendChild(doc.createTextNode(titleOf(s)));
@@ -137,20 +137,20 @@
 
   /* presenter view */
   function scaleFrames() {
-    Array.prototype.forEach.call(view.querySelectorAll(".now, .next"), function (box) {
-      var inner = box.querySelector(".frame-in");
+    Array.prototype.forEach.call(view.querySelectorAll(".deck-now, .deck-next"), function (box) {
+      var inner = box.querySelector(".deck-frame-in");
       if (inner) { inner.style.transform = "scale(" + (box.clientWidth / W) + ")"; }
     });
   }
   function paintPresenter() {
-    var now = view.querySelector(".now .frame-in"), nxt = view.querySelector(".next .frame-in");
+    var now = view.querySelector(".deck-now .deck-frame-in"), nxt = view.querySelector(".deck-next .deck-frame-in");
     now.innerHTML = ""; nxt.innerHTML = "";
     var c = clone(slides[index]);
     stepsOf(c).forEach(function (el, i) { el.classList.toggle("is-shown", i < step); });
     now.appendChild(c);
     if (slides[index + 1]) { nxt.appendChild(clone(slides[index + 1])); }
-    view.querySelector(".script").innerHTML = notesOf(slides[index]) || "<p style='opacity:.5'>(이 슬라이드에는 발표 스크립트가 없습니다)</p>";
-    view.querySelector(".where").textContent = (index + 1) + " / " + slides.length + "  " + titleOf(slides[index]);
+    view.querySelector(".deck-talk").innerHTML = notesOf(slides[index]) || "<p style='opacity:.5'>(이 슬라이드에는 발표 스크립트가 없습니다)</p>";
+    view.querySelector(".deck-where").textContent = (index + 1) + " / " + slides.length + "  " + titleOf(slides[index]);
     scaleFrames();
     tick();
   }
@@ -158,14 +158,14 @@
     if (!view) { return; }
     var elapsed = startedAt ? (Date.now() - startedAt) / 1000 : 0;
     var plan = plannedUntil(index), total = plannedUntil(slides.length - 1);
-    view.querySelector(".elapsed").textContent = clock(elapsed);
+    view.querySelector(".deck-elapsed").textContent = clock(elapsed);
     var d = new Date();
-    view.querySelector(".wall").textContent = d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
-    var pace = view.querySelector(".pace");
+    view.querySelector(".deck-wall").textContent = d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+    var pace = view.querySelector(".deck-pace");
     if (total) {
       var before = plan - secondsOf(slides[index]);
       var late = elapsed - plan, early = before - elapsed;
-      pace.className = "pace" + (late > 10 ? " late" : early > 10 ? " early" : "");
+      pace.className = "deck-pace" + (late > 10 ? " deck-late" : early > 10 ? " deck-early" : "");
       pace.textContent = "계획 " + clock(before) + "–" + clock(plan) + " / " + clock(total) + (late > 10 ? "  +" + clock(late) + " 늦음" : early > 10 ? "  " + clock(early) + " 빠름" : "");
     } else { pace.textContent = ""; }
   }
@@ -178,10 +178,10 @@
     view = doc.createElement("div");
     view.className = "deck-presenter-view";
     view.innerHTML =
-      "<div class='now'><div class='frame-in'></div></div>" +
-      "<div class='side'><div class='label'>다음</div><div class='next'><div class='frame-in'></div></div><div class='label where'></div></div>" +
-      "<div class='script'></div>" +
-      "<div class='clocks'><b class='elapsed'>0:00</b><span class='pace'></span><span class='wall'></span><span>시작할 때 T 로 시계를 0 에 · ← → 넘기기</span></div>";
+      "<div class='deck-now'><div class='deck-frame-in'></div></div>" +
+      "<div class='deck-side'><div class='deck-label'>다음</div><div class='deck-next'><div class='deck-frame-in'></div></div><div class='deck-label deck-where'></div></div>" +
+      "<div class='deck-talk'></div>" +
+      "<div class='deck-clocks'><b class='deck-elapsed'>0:00</b><span class='deck-pace'></span><span class='deck-wall'></span><span>시작할 때 T 로 시계를 0 에 · ← → 넘기기</span></div>";
     body.appendChild(view);
     setInterval(tick, 500);
     addEventListener("resize", scaleFrames);
@@ -202,11 +202,11 @@
     page.appendChild(h);
     slides.forEach(function (s, i) {
       var row = doc.createElement("div"), f = doc.createElement("div"), text = doc.createElement("div");
-      row.className = "row"; f.className = "frame";
+      row.className = "deck-row"; f.className = "deck-frame";
       f.appendChild(clone(s));
       var sec = secondsOf(s);
       total += sec;
-      text.innerHTML = "<h2>" + (i + 1) + ". </h2><div class='time'>" + (sec ? clock(sec) + " · 누적 " + clock(total) : "") + "</div>" + notesOf(s);
+      text.innerHTML = "<h2>" + (i + 1) + ". </h2><div class='deck-time'>" + (sec ? clock(sec) + " · 누적 " + clock(total) : "") + "</div>" + notesOf(s);
       text.querySelector("h2").appendChild(doc.createTextNode(titleOf(s)));
       row.appendChild(f); row.appendChild(text);
       page.appendChild(row);

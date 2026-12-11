@@ -285,7 +285,7 @@ def cmd_detail(args):
                 with open(os.path.join(folder, "detail.txt"), "w", encoding="utf-8") as f:
                     f.write(scouting.detail_text(page.text()) or tool.read_page(page.data, page.ctype)[1])
                 originals.append(book.rel(os.path.join(folder, "detail.txt")))
-                info = scouting.read_detail(page.text(), page.final)
+                info = scouting.read_detail(page.text(), page.final, card_image=card.get("image") or "")
             except net.FetchError as e:
                 failed += 1
                 out("%s  상세 쪽을 받지 못했다: %s — %s" % (cid, e, url))

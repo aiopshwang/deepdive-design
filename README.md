@@ -30,9 +30,9 @@
 deepdive-design is an [Agent Skill](https://agentskills.io) and plugin for **Claude Code** and **OpenAI Codex** that turns your agent into a web and presentation designer who actually does the homework. It scouts the reference galleries designers use, opens the candidates at full size, downloads the chosen sites' code, and builds each draft from the layout and components it found there.
 
 <p align="center">
-  <img src="assets/drafts.jpg" alt="Three homepage drafts for a pottery studio, each with a different layout" width="100%">
+  <img src="assets/drafts.jpg" alt="Three landing-page drafts for Murmur, an AI meeting-notes app, each built on a different real site" width="100%">
 </p>
-<p align="center"><sub>Three homepage drafts for a pottery studio, made by an agent following the skill. Each one takes its layout from a different reference: an editorial asymmetric grid, oversized type over a tight mosaic, and a two-column hero with a status card. <a href="https://aiopshwang.github.io/deepdive-design/examples/pottery-studio/a/">Open them live</a> · <a href="examples/pottery-studio">source</a></sub></p>
+<p align="center"><sub>One real run against Land-book and Lapa Ninja: 110 candidates, three sites' code captured, three drafts for Murmur, a made-up AI meeting-notes app. A stands on <b>Town</b>'s code, B on <b>Polar</b>'s, C on <b>Zero</b>'s, and 924 of their 1,047 CSS declarations are found in that code. <a href="https://aiopshwang.github.io/deepdive-design/">Open them live</a> · <a href="examples/">source and the full run</a></sub></p>
 
 ## Highlights
 
@@ -81,7 +81,7 @@ Just ask. The skill picks up design and presentation requests on its own.
 
 | You say | You get |
 |---|---|
-| "Find references and give me three homepage drafts for our pottery studio. Warm feel." | Three drafts with different layouts, a comparison board, and receipts for every reference used |
+| "Find references and give me three landing-page drafts for our meeting-notes app." | Three drafts with different layouts, a comparison board, and receipts for every reference used |
 | "Here's our current site and two sites I like: … Give me options." | Your site captured first as the base, then drafts built from the two references |
 | "Take draft B to a real page." | A responsive, accessible page in `site/`, checked by `audit` |
 | "A 10-minute investor deck with a script." | `deck.html` with the script on every slide, `script.md` with per-slide times |
@@ -102,9 +102,9 @@ design/<name>/
 ### A pitch deck with a talk script
 
 <p align="center">
-  <img src="assets/slides.jpg" alt="Six slides of an eight-slide seed pitch deck" width="100%">
+  <img src="assets/slides.jpg" alt="Six of the nine slides of the Murmur seed pitch deck" width="100%">
 </p>
-<p align="center"><sub>An eight-slide seed pitch with a talk script on every slide: 5 min 2 s of speaking time for a 5-minute slot. Slide types, palette and grid come from a deck reference; the numbers card on the business-model slide was lifted from a web reference's HTML and CSS. <a href="https://aiopshwang.github.io/deepdive-design/examples/pitch-deck/deck.html">Open the deck</a> (→ to advance, S for the presenter view)</sub></p>
+<p align="center"><sub>Murmur's nine-slide seed pitch with a talk script on every slide: 6 min 51 s of speaking time for a 7-minute slot. The layouts come from real decks found on PPTNest (Snap, Flexport, Figma, ARK Invest, tag.) and measured by the tool; the brand and type come from Zero's code. <a href="https://aiopshwang.github.io/deepdive-design/examples/murmur/deck/deck.html">Open the deck</a> (→ to advance, S for the presenter view)</sub></p>
 
 <p align="center">
   <img src="assets/presenter.jpg" alt="Presenter view with the current slide, the next slide, the script and the clock" width="88%">
@@ -116,12 +116,13 @@ design/<name>/
 Every report ends with a line the agent does not write. `design.py trace` counts it from the drafts and the references' saved code:
 
 ```text
-Roots: drafts 3 · major parts 21 — from references 19 · mine 2 · untagged 0 | of 448 declarations, 444 are in the references' code (99%)
-     — layout 240/242 · type 110/110 · colour 41/41 · shape 32/34 · motion 3/3 · variables 18/18 | rules that sit together on one reference element 68/69
-     | skeleton match 0.93 | look-alike drafts 0
+Roots: drafts 3 · major parts 24 — from references 18 · mine 6 · untagged 0 | of 1,047 declarations, 924 are in the references' code (88%)
+     — layout 443/524 · type 194/212 · colour 144/155 · shape 113/119 · motion 0/1 · variables 29/35
+     | rules that sit together on one reference element 32/168 | skeleton match 0.69
+     | references used 3 — code opened 3 · seen at full size 3 | look-alike drafts 0
 ```
 
-<sub>From the run that made the three drafts above, against the skill's reference bench; shown with English labels.</sub>
+<sub>From the run that made the three drafts above, against the real galleries on 11 December 2026; shown with English labels. The whole run, gallery by gallery, is in <a href="examples/">examples/</a>.</sub>
 
 ## How it works
 
@@ -221,14 +222,14 @@ Yes. Paste links and it opens those first. Give it your current site and it capt
 Into your project: drafts under `design/`, everything it downloaded under `.deepdive/`. It only fetches the galleries and sites the work needs, and it sends nothing anywhere.
 
 **How long does a run take?**
-The run that made the three drafts above took about eight minutes; the pitch deck with its script took about nine.
+In the run above, from the first gallery page to three drafts on the comparison board took about 14 minutes, and the deck with its script about 17 more. The tools' share is small: scouting six listing pages, opening eight candidates and capturing three sites took under three minutes.
 
 ## What is in the repository
 
 | Path | What |
 |---|---|
 | [`skills/design/`](skills/design/) | The skill: `SKILL.md` (written in Korean), references for galleries, publishing, decks and verification, the tools in `scripts/`, the deck engine in `assets/` |
-| [`examples/`](examples/) | The drafts and the deck shown above, as the agent made them |
+| [`examples/`](examples/) | The drafts and the deck shown above, as the agent made them, with the run that produced them |
 | [`bench/`](bench/) | A local test bench: a made-up gallery and five reference sites |
 | [`tests/`](tests/) | `python3 -m unittest discover -s tests` |
 | [`evals/`](evals/) | Eval cases in `claude plugin eval` format |
