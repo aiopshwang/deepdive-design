@@ -138,10 +138,41 @@ def in_related(node):
     return False
 
 
+def _opened_by_scripts(node, base, group):
+    """A card whose link a script handles (<a href="#">, javascript:, data-href): it still has a picture and a name.
+    Its detail cannot be opened by address, so its picture is what `detail` takes."""
+    clickable = None
+    for el in node.walk():
+        href = (el.get("href") or "").strip()
+        if el.tag == "a" and (not href or href.startswith(("#", "javascript:"))):
+            clickable = el
+        elif el.get("data-href") or el.get("data-url"):
+            clickable = el
+        if clickable is not None:
+            break
+    image = _image_of(node, base)
+    if clickable is None or not image:
+        return None
+    card = Card()
+    card.group, card.source, card.image = group, "script-link", image
+    target = net.absolutize(base, clickable.get("data-href") or clickable.get("data-url") or "")
+    card.href = target or ""
+    alt = next((el.get("alt").strip() for el in node.walk() if el.tag == "img" and (el.get("alt") or "").strip()), "")
+    card.title = node.heading(120) or alt or node.text(80)
+    if not card.title:
+        return None
+    text = node.text(260)
+    if text and text != card.title:
+        card.text = text
+    return card
+
+
 def _card_from(node, base, page_url, group):
     links = _links(node, base)
-    if not links or not _has_image(node) or is_ad(node):
+    if not _has_image(node) or is_ad(node):
         return None
+    if not links:
+        return _opened_by_scripts(node, base, group)
     card = Card()
     card.group = group
     card.image = _image_of(node, base) or ""
@@ -434,9 +465,82 @@ def _declared_width(el, url):
     return w
 
 
+DOC_FILE = re.compile(r"\.(pdf|pptx?|key|docx?|xlsx?|zip)(?:$|[?#])", re.I)
+AFFILIATE_HOST = re.compile(r"(?:^|\.)(?:framer\.link|try\.webflow\.com|pxf\.io|7eer\.net|sjv\.io|evyy\.net|partnerlinks\.io|awin1\.com|"
+                            r"shareasale\.com|linksynergy\.com|amzn\.to|skimresources\.com)$", re.I)
+AFFILIATE_QUERY = re.compile(r"(?:^|&)(?:aff|affiliate|aff_id|affid|irclickid)=|(?:^|&)utm_medium=(?:sponsor|sponsored|affiliate|paid|cpc|ads?)(?:&|$)", re.I)
+MADE_WITH = re.compile(r"\bmade (?:with|in|on)\b|\bbuilt (?:with|on)\b|\bpowered by\b|\bpartnership\b|\bsponsored\b|"
+                       r"\btry (?:framer|webflow|shopify|wix|squarespace)\b", re.I)
+SPEC_IN_DATA = re.compile(r"""\\?["']((?:https?://[^"'\\\s<>]+)?/[^"'\\\s<>]*?\.(?:md|markdown))\\?["']""", re.I)
+NAME_NOISE = frozenset("website websites site design designs landing page pages inspiration examples example template templates "
+                       "presentation presentations slide slides deck decks home best free ideas with your from this that tool tools "
+                       "resource resources gallery".split())
+_LD_SKIP = ("Organization", "WebSite", "BreadcrumbList", "ListItem", "SearchAction", "ImageObject")
+
+
+def is_promotion(el, url):
+    """A paid or partner link, never the reference's site: rel=sponsored, an ad class, an affiliate host or parameter,
+    or a "made with Framer" kind of badge."""
+    if "sponsored" in (el.get("rel") or "").lower().split():
+        return True
+    if any(AD_CLASS.search(c) for c in el.classes):
+        return True
+    parts = urllib.parse.urlsplit(url)
+    if AFFILIATE_HOST.search(parts.hostname or "") or AFFILIATE_QUERY.search(parts.query):
+        return True
+    said = " ".join(x for x in (el.text(80), el.get("title") or "", el.get("aria-label") or "") if x)
+    return bool(MADE_WITH.search(said))
+
+
+def _ld_links(root, page_url):
+    """The addresses a page's structured data gives for its subject (sameAs · url), the gallery's own left out."""
+    found = set()
+
+    def walk(node):
+        if isinstance(node, list):
+            for x in node:
+                walk(x)
+        elif isinstance(node, dict):
+            kinds = node.get("@type")
+            kinds = kinds if isinstance(kinds, list) else [kinds]
+            if not any(k in _LD_SKIP for k in kinds):
+                for key in ("sameAs", "url"):
+                    for v in (node.get(key) if isinstance(node.get(key), list) else [node.get(key)]):
+                        if isinstance(v, str) and net.WEB.match(v) and _is_external(v, page_url):
+                            found.add(net.url_key(net.clean_url(v)))
+            for v in node.values():
+                if isinstance(v, (list, dict)):
+                    walk(v)
+
+    for label, data in embedded_json(root):
+        if label == "application/ld+json":
+            walk(data)
+    return found
+
+
+def _named_by_page(url, names):
+    """Does the page's own name (its h1 and title) name this site? coframe.com ↔ "Coframe: AI-Powered CRO"."""
+    label = net.domain(url).split(".")[0].lower()
+    squeezed = re.sub(r"[^a-z0-9]", "", names.lower())
+    if len(label) >= 4 and label in squeezed:
+        return True
+    words = [w for w in re.findall(r"[a-z0-9]+", names.lower()) if len(w) >= 4 and w not in NAME_NOISE]
+    return any(w in label for w in words)
+
+
+def dropped_filters(start, next_url):
+    """The filters of the address a scout started from that its next-page link no longer carries (page counters and
+    tracking left out). A gallery that filters with scripts links its next page without them."""
+    a = urllib.parse.parse_qs(urllib.parse.urlsplit(start).query, keep_blank_values=True)
+    b = urllib.parse.parse_qs(urllib.parse.urlsplit(next_url).query, keep_blank_values=True)
+    return [k for k in a if k not in b and not re.search(r"(?:^|_)(?:page|p|pg|paged|offset|start|cursor|after|before)$", k, re.I)
+            and not net._TRACKING.match(k)]
+
+
 def read_detail(text, page_url):
     """Read a gallery's detail page. Returns a dict: title, description, tags, images (best first), outbound (best
-    first), files, and the page's own text facts."""
+    first; each says whether it is surely the reference's own site), documents (decks and reports it links to, which
+    are not pages), files, and the page's own text facts."""
     root = dom.parse(text)
     base = page_url
     images, seen = [], set()
@@ -472,23 +576,36 @@ def read_detail(text, page_url):
             add_image(node.get("content"), 1000, "og:image")
     images.sort(key=lambda i: -i["weight"])
 
-    outbound, files, seen_out = [], [], set()
-    for el, full in _links(root, base):
+    title = root.find("h1") or root.find("title")
+    names = " ".join(n.text(160) for n in (root.find("h1"), root.find("title")) if n is not None)
+    described_by_data = _ld_links(root, page_url)
+    outbound, documents, files, seen_out, counts = [], [], [], set(), {}
+    links = _links(root, base)
+    for el, full in links:
+        if _is_external(full, page_url) and not is_promotion(el, full):
+            key = net.url_key(net.clean_url(full))
+            counts[key] = counts.get(key, 0) + 1
+    for el, full in links:
         if SPEC_FILE.search(full) and net.site(full) == net.site(page_url):
             if full not in [f["url"] for f in files]:
                 files.append({"url": full, "label": el.text(60) or el.get("download") or ""})
             continue
-        if not _is_external(full, page_url):
+        if not _is_external(full, page_url) or is_promotion(el, full):
             continue
         clean = net.clean_url(full)
         key = net.url_key(clean)
         if key in seen_out:
             continue
         seen_out.add(key)
-        rel = (el.get("rel") or "").lower()
         label = el.text(60) or el.get("aria-label") or el.get("title") or ""
+        if DOC_FILE.search(urllib.parse.urlsplit(full).path):
+            documents.append({"url": full, "label": label})
+            continue
+        rel = (el.get("rel") or "").lower()
+        visit = bool(VISIT.search(label) or VISIT.search(el.get("title") or ""))
+        by_data, by_name = key in described_by_data, _named_by_page(clean, names)
         score = 0
-        if VISIT.search(label):
+        if visit:
             score += 5
         if VISIT_CLASS.search(" ".join(el.classes)):
             score += 3
@@ -498,14 +615,21 @@ def read_detail(text, page_url):
             score += 1
         if any(a.tag in ("footer", "nav") for a in el.ancestors()):
             score -= 4
+        if in_related(el):
+            score -= 4
         if net.site(clean) and net.site(clean).split(".")[0] in label.lower().replace(" ", ""):
             score += 2
         if urllib.parse.urlsplit(clean).path.strip("/") == "":
             score += 1
-        outbound.append({"url": clean, "label": label, "score": score})
-    outbound.sort(key=lambda o: -o["score"])
+        score += (8 if by_data else 0) + (4 if by_name else 0) + min(counts.get(key, 1) - 1, 3)
+        outbound.append({"url": clean, "label": label, "score": score,
+                         "sure": bool(by_data or by_name or visit or VISIT_CLASS.search(" ".join(el.classes)))})
+    outbound.sort(key=lambda o: (-o["sure"], -o["score"]))
+    for m in SPEC_IN_DATA.finditer(text):  # a spec named only in the data scripts read (a download button, not a link)
+        full = net.absolutize(page_url, m.group(1).replace("\\/", "/"))
+        if full and net.site(full) == net.site(page_url) and full not in [f["url"] for f in files]:
+            files.append({"url": full, "label": "쪽의 데이터에 적힌 사양"})
 
-    title = root.find("h1") or root.find("title")
     described = [n.get("content") for n in root.find_all("meta") if (n.get("name") or n.get("property") or "").lower() in ("description", "og:description")]
     tags = []
     for el, full in _links(main, base):
@@ -518,7 +642,7 @@ def read_detail(text, page_url):
     return {
         "title": title.text(160) if title is not None else "",
         "description": (described[0] or "")[:400] if described else "",
-        "tags": tags[:16], "images": images, "outbound": outbound, "files": files,
+        "tags": tags[:16], "images": images, "outbound": outbound, "documents": documents, "files": files,
         "note": drawn_by_scripts(root, text),
     }
 

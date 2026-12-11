@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "design",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "웹디자이너 · 발표 디자이너로 일하는 스킬. 레퍼런스 갤러리를 깊게 뒤져 맞는 참고처를 고르고, 원래 크기로 보고, 그 참고처의 실제 HTML · CSS 에서 배치와 부품을 뜯어 시안을 짓고, 시안이 참고처의 코드에서 왔는지 도구로 맞댄 뒤 웹 퍼블리싱이나 HTML 발표 자료와 발표 스크립트로 마무리한다. deepdive 절차 위에서 돈다.",
   "author": {
     "name": "aiopshwang",

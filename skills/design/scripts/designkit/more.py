@@ -211,12 +211,18 @@ def cmd_scout(args):
                     bits.append("→ " + row["href"])
                 if row["outbound"]:
                     bits.append("사이트: " + row["outbound"])
+                if not row["href"] and not row["outbound"]:
+                    bits.append("(스크립트가 여는 카드라 상세 쪽 주소가 없다. detail 은 카드의 그림을 받는다)")
                 out("     " + "  ".join(bits))
             if len(fresh) > args.limit:
                 out("     … 새 카드 %d개 가운데 %d개를 보였다. 모두: %s" % (len(fresh), args.limit, book.rel(os.path.join(book.folder, "gallery", "cards.tsv"))))
             url = listing["next"] if not args.html_file else None
             if url and visited < args.pages:
                 out("     다음 쪽: %s" % url)
+                lost = scouting.dropped_filters(start, url)
+                if lost:
+                    out("     ! 다음 쪽 주소에 거르개(%s)가 없다. 이 갤러리는 거르개를 스크립트로 거는 것일 수 있다: 첫 쪽의 카드가 정말 걸러졌는지 "
+                        "보고, 아니면 브라우저로 그린 DOM 을 떠서 `scout … --html-file` 로 읽는다" % ", ".join(lost))
     write_cards(book, cards)
     with open(sig_path, "w", encoding="utf-8") as f:
         f.write("".join(x + "\n" for x in sorted(remembered)))
@@ -269,7 +275,7 @@ def cmd_detail(args):
             continue
         folder = os.path.join(book.folder, "gallery", cid)
         os.makedirs(folder, exist_ok=True)
-        info = {"title": card.get("title", ""), "images": [], "outbound": [], "files": [], "tags": [], "description": "", "note": ""}
+        info = {"title": card.get("title", ""), "images": [], "outbound": [], "documents": [], "files": [], "tags": [], "description": "", "note": ""}
         originals = []
         if url:
             try:
@@ -291,8 +297,15 @@ def cmd_detail(args):
                 continue
         if not info["images"] and card.get("image"):
             info["images"] = [{"url": card["image"], "weight": 0, "where": "카드 그림"}]
-        if not info["outbound"] and card.get("outbound"):
-            info["outbound"] = [{"url": card["outbound"], "label": "카드의 링크", "score": 0}]
+        listed = card.get("outbound") or ""
+        if listed and not scouting.AFFILIATE_HOST.search(net.host(listed)):
+            # The listing linked this card to a site. When the detail page links the same site, that is the one.
+            same = [o for o in info["outbound"] if net.url_key(o["url"]) == net.url_key(listed)]
+            if same:
+                same[0]["sure"] = True
+                info["outbound"] = same + [o for o in info["outbound"] if o is not same[0]]
+            elif not any(o.get("sure") for o in info["outbound"]):
+                info["outbound"].insert(0, {"url": listed, "label": "카드의 링크", "score": 0, "sure": True})
         saved = []
         linked = [i for i in info["images"] if i["where"] == "그림 파일로 가는 링크"]
         limit = max(args.max_images, 12) if len(linked) >= 4 else args.max_images  # a deck: every slide matters
@@ -306,6 +319,12 @@ def cmd_detail(args):
             path = os.path.join(folder, "image-%d%s" % (n, _ext(image["url"], got.ctype, got.data)))
             with open(path, "wb") as f:
                 f.write(got.data)
+            if not path.lower().endswith((".svg",) + pix.VIEWABLE_EXT):
+                view = pix.viewable_copy(path)  # AVIF and the like: the viewing tools open only the PNG beside it
+                if view:
+                    path = view
+                else:
+                    out("     ! %s 은 그림 보기 도구가 열지 못하는 꼴인데 PNG 로 바꿀 도구(Pillow · sips · ImageMagick)가 없다" % book.rel(path))
             size = pix.image_size(path)
             saved.append((path, size, image["where"]))
         for spec in info["files"][:6]:
@@ -346,13 +365,17 @@ def cmd_detail(args):
                 out("     ! 긴 그림을 자를 도구가 없었다(PNG 가 아니고 Pillow · sips · ImageMagick 도 없다). 그림을 통째로 연다")
         for spec in info["files"][:6]:
             out("     파일 %s%s" % (spec.get("file") or spec["url"], " — 받지 못했다: " + spec["error"] if spec.get("error") else " (안쪽 사양이다. 읽고 장부에 따온다)"))
-        if info["outbound"]:
+        if info["outbound"] and info["outbound"][0].get("sure", True):
             best = info["outbound"][0]
             out("     사이트: %s  ← `design.py capture <장부> %s --card %s`" % (best["url"], best["url"], cid))
             for other in info["outbound"][1:3]:
                 out("       (다른 바깥 링크: %s)" % other["url"])
         else:
             out("     사이트 링크를 찾지 못했다(그림만 있는 참고처다. 원래 크기 그림을 보고 `design.py measure` 로 잰다)")
+            if info["outbound"]:
+                out("       (이 참고처의 사이트로 보이지 않는 바깥 링크: %s)" % " · ".join(o["url"] for o in info["outbound"][:3]))
+        for doc in info.get("documents", [])[:3]:
+            out("     원본 문서: %s — 쪽이 아니라 문서라 capture 로 받지 않는다(필요하면 열어 보고 장부에 적는다)" % doc["url"])
         if info.get("note"):
             out("     ! %s" % info["note"])
     write_cards(book, cards)

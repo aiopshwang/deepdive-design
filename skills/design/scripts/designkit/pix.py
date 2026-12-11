@@ -82,6 +82,33 @@ def size_of_bytes(head, path=""):
     return None
 
 
+VIEWABLE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp")  # what the picture-viewing tools (Read and the like) open
+
+
+def viewable_copy(path):
+    """The picture as a file the viewing tools open: itself when it already is one, else a PNG beside it (same name,
+    .png) made by Pillow, sips or ImageMagick. None when nothing here can decode it."""
+    if path.lower().endswith(VIEWABLE_EXT):
+        return path
+    out = os.path.splitext(path)[0] + ".png"
+    try:
+        from PIL import Image  # noqa: used only when it happens to be installed
+        with Image.open(path) as im:
+            im.convert("RGBA" if "A" in im.getbands() else "RGB").save(out)
+        return out
+    except Exception:
+        pass
+    if shutil.which("sips"):
+        if subprocess.run(["sips", "-s", "format", "png", path, "--out", out], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0 \
+                and image_size(out):
+            return out
+    magick = shutil.which("magick") or shutil.which("convert")
+    if magick:
+        if subprocess.run([magick, path, out], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0 and image_size(out):
+            return out
+    return None
+
+
 def is_full_size(path, min_width=FULL_WIDTH):
     size = image_size(path)
     return bool(size) and size[0] >= min_width

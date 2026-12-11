@@ -36,7 +36,7 @@ footer{color:var(--mute);font-size:12px;text-align:center;padding:0 0 40px}
 
 
 def _rel(path, start):
-    return os.path.relpath(path, start).replace(os.sep, "/")
+    return os.path.relpath(os.path.realpath(path), os.path.realpath(start)).replace(os.sep, "/")
 
 
 def _brief_lines(book):

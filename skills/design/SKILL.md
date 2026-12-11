@@ -4,7 +4,7 @@ description: "웹디자이너 · 발표 디자이너로 일하는 절차. 웹 �
 license: MIT
 compatibility: python3 3.9 이상(표준 라이브러리만). 갤러리와 참고 사이트에 닿는 네트워크. 화면을 찍으려면 Chrome · Chromium · Edge · Brave 가운데 하나(없으면 갤러리의 원본 그림으로 본다).
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   language: ko
   builds-on: deepdive
 ---

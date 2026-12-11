@@ -89,8 +89,9 @@ class Book(object):
         return self.tool.lang_of("\n".join(self._read()))
 
     def rel(self, path):
-        """A path as the ledger writes it: relative to the ledger's folder, with forward slashes."""
-        return os.path.relpath(os.path.abspath(path), self.folder).replace(os.sep, "/")
+        """A path as the ledger writes it: relative to the ledger's folder, with forward slashes. Both sides are
+        resolved first: one folder can be reached by two names (macOS: /var and /private/var, /tmp and /private/tmp)."""
+        return os.path.relpath(os.path.realpath(path), os.path.realpath(self.folder)).replace(os.sep, "/")
 
     def items(self):
         """[(mark, id, fields)] of 「볼 것」. mark: ' ' pending · 'x' seen · '!' missed."""
